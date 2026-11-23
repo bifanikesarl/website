@@ -1,0 +1,38 @@
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <a href="{% url 'home' %}" class="logo logo-light" aria-label="BIFANIKE SARL — Accueil">
+        <img src="{{ logo }}" alt="BIFANIKE SARL – Satisfaction is our concern" />
+      </a>
+      <p>{{ txt.footer_tagline }}</p>
+      {% if company.rccm %}<span class="footer-legal">RCCM : {{ company.rccm }}</span>{% endif %}
+    </div>
+    <nav aria-label="Navigation">
+      <h3>Navigation</h3>
+      <a href="{% url 'about' %}">{% if fr %}À propos{% else %}About{% endif %}</a>
+      <a href="{% url 'services' %}">Services</a>
+      <a href="{% url 'partners' %}">{% if fr %}Partenaires{% else %}Partners{% endif %}</a>
+      <a href="{% url 'projects' %}">{% if fr %}Réalisations{% else %}Projects{% endif %}</a>
+      <a href="{% url 'jobs' %}">{% if fr %}Offres d’emploi{% else %}Careers{% endif %}</a>
+      <a href="{% url 'contact' %}">Contact</a>
+    </nav>
+    <div>
+      <h3>Services</h3>
+      {% for s in footer_services %}<a href="{{ s.url }}">{{ s.title }}</a>{% endfor %}
+    </div>
+    <div>
+      <h3>{% if fr %}Coordonnées{% else %}Contact details{% endif %}</h3>
+      <a href="{{ maps_url }}" target="_blank" rel="noreferrer">{{ company.address }}</a>
+      {% for phone in company.phones %}<a href="tel:{{ phone.value }}">{{ phone.display }}</a>{% endfor %}
+      <a href="mailto:{{ company.email }}">{{ company.email }}</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {% now "Y" %} {{ company.name }}. {% if fr %}Tous droits réservés.{% else %}All rights reserved.{% endif %}
+      <small class="footer-made-by">{{ txt.footer_credit }} <a href="https://altisphere-group.com" target="_blank" rel="noopener">Altis Sphere Group</a></small>
+    </span>
+    <div>
+      <a href="{% url 'privacy' %}">{% if fr %}Confidentialité{% else %}Privacy{% endif %}</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,85 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}{{ section.plural }}{% endblock %}
+{% block heading %}{{ section.plural }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ section.plural }}</h1>
+    {% if section.help %}<p>{{ section.help }}</p>{% endif %}
+  </div>
+  <a class="btn btn-primary" href="{% url 'dashboard:add' section.slug %}{% if filter_value %}?filtre={{ filter_value }}{% endif %}">{% icon "plus" 16 %} Ajouter {{ section.singular }}</a>
+</div>
+
+{% if filter_choices or section.search %}
+<form class="toolbar" method="get">
+  {% if filter_choices %}
+    <div class="chips">
+      <a class="chip{% if not filter_value %} is-active{% endif %}" href="?">Tous</a>
+      {% for value, label in filter_choices %}
+        <a class="chip{% if filter_value == value %} is-active{% endif %}" href="?filtre={{ value }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if section.search %}
+    {% if filter_value %}<input type="hidden" name="filtre" value="{{ filter_value }}" />{% endif %}
+    <input class="search" type="search" name="q" value="{{ query }}" placeholder="Rechercher…" />
+  {% endif %}
+</form>
+{% endif %}
+
+<div class="panel panel-flush">
+  {% if rows %}
+  <table class="table">
+    <thead>
+      <tr>
+        {% if section.ordered %}<th class="col-order">Ordre</th>{% endif %}
+        {% if section.image %}<th class="col-thumb">Image</th>{% endif %}
+        {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+        <th>{% if section.toggle_field == "is_published" %}Publication{% else %}Affichage{% endif %}</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        {% if row.group_label %}<tr class="group-row"><td colspan="20">{{ row.group_label }}</td></tr>{% endif %}
+        <tr class="{% if not row.visible %}is-hidden-row{% endif %}">
+          {% if section.ordered %}
+            <td class="col-order">
+              {% if can_reorder and not row.locked %}
+                <div class="order-btns">
+                  <form method="post" action="{% url 'dashboard:move' section.slug row.obj.pk 'haut' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}" /><button type="submit" title="Monter" {% if row.is_first %}disabled{% endif %}>{% icon "up" 15 %}</button></form>
+                  <form method="post" action="{% url 'dashboard:move' section.slug row.obj.pk 'bas' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}" /><button type="submit" title="Descendre" {% if row.is_last %}disabled{% endif %}>{% icon "down" 15 %}</button></form>
+                </div>
+              {% else %}{{ row.obj.order }}{% endif %}
+            </td>
+          {% endif %}
+          {% if section.image %}<td class="col-thumb">{% if row.image %}<img src="{{ row.image }}" alt="" loading="lazy" />{% else %}<span class="thumb-empty">—</span>{% endif %}</td>{% endif %}
+          <td>{% if row.locked %}<span class="row-title" title="Service réservé : modification limitée à certains comptes">{% icon "lock" 14 %} {{ row.first }}</span>{% else %}<a class="row-title" href="{% url 'dashboard:edit' section.slug row.obj.pk %}">{{ row.first }}</a>{% endif %}</td>
+          {% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}
+          <td>
+            {% if row.locked %}
+              <span class="pill {% if row.visible %}pill-on{% else %}pill-off{% endif %}">{% if row.visible %}{% icon "eye" 14 %} Affiché{% else %}{% icon "eye-off" 14 %} Masqué{% endif %}</span>
+            {% else %}
+            <form method="post" action="{% url 'dashboard:toggle' section.slug row.obj.pk %}">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}" />
+              <button type="submit" class="pill {% if row.visible %}pill-on{% else %}pill-off{% endif %}" title="Cliquer pour changer">
+                {% if row.visible %}{% icon "eye" 14 %} {% if section.toggle_field == "is_published" %}Publiée{% else %}Affiché{% endif %}{% else %}{% icon "eye-off" 14 %} {% if section.toggle_field == "is_published" %}Brouillon{% else %}Masqué{% endif %}{% endif %}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+          <td class="col-actions">{% if row.locked %}<span class="icon-btn" title="Service réservé">{% icon "lock" 16 %}</span>{% else %}<a class="icon-btn" href="{% url 'dashboard:edit' section.slug row.obj.pk %}" title="Modifier">{% icon "edit" 16 %}</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty-state">
+      <p>{% if query or filter_value %}Aucun résultat.{% else %}Rien pour l'instant.{% endif %}</p>
+      <a class="btn btn-primary" href="{% url 'dashboard:add' section.slug %}">{% icon "plus" 16 %} Ajouter {{ section.singular }}</a>
+    </div>
+  {% endif %}
+</div>
+{% if section.ordered and not can_reorder and rows %}<p class="muted small">Effacez la recherche pour changer l'ordre avec les flèches.</p>{% endif %}
+{% endblock %}

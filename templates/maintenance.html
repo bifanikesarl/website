@@ -1,0 +1,46 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{{ site.company_name }} — Site momentanément indisponible</title>
+  <link rel="icon" href="{% static 'favicon-32.png' %}" />
+  <style>
+    :root { --navy: #0a2380; --gold: #fdd10a; --ink: #1d2433; --muted: #5b6475; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; padding: 32px 20px;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      color: var(--ink); background: #f5f6fa;
+    }
+    main {
+      width: 100%; max-width: 560px; text-align: center; background: #fff;
+      border-radius: 18px; padding: 48px 36px 40px; box-shadow: 0 20px 60px rgba(10, 35, 128, .10);
+      border-top: 5px solid var(--gold);
+    }
+    img { height: 92px; width: auto; max-width: 100%; }
+    h1 { margin: 26px 0 14px; font-size: clamp(22px, 4vw, 28px); color: var(--navy); }
+    p { margin: 0 auto; max-width: 440px; font-size: 16px; line-height: 1.65; white-space: pre-line; }
+    .en { margin-top: 22px; padding-top: 22px; border-top: 1px solid #e6e8ef; color: var(--muted); font-size: 15px; }
+    .contact { margin-top: 28px; font-size: 14px; color: var(--muted); }
+    .contact a { color: var(--navy); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="{{ logo }}" alt="{{ site.company_name }}" />
+    <h1>Site momentanément indisponible</h1>
+    <p>{{ site.maintenance_message_fr }}</p>
+    {% if site.maintenance_message_en %}<p class="en" lang="en">{{ site.maintenance_message_en }}</p>{% endif %}
+    {% if site.email or site.phone1_display %}
+      <div class="contact">
+        {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+        {% if site.email and site.phone1_display %} · {% endif %}
+        {% if site.phone1_display %}<a href="tel:{{ site.phone1_value }}">{{ site.phone1_display }}</a>{% endif %}
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

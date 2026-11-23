@@ -1,0 +1,52 @@
+{% load static site_tags %}<!doctype html>
+<html lang="{{ lang }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{{ page_title|default:default_title }}{% endblock %}</title>
+    <meta name="description" content="{{ site_description }}" />
+    <meta name="theme-color" content="#0a2380" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <link rel="icon" type="image/png" href="{% static 'favicon-32.png' %}" />
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'favicon-192.png' %}" />
+    <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{ company.name }}" />
+    <meta property="og:locale" content="{% if fr %}fr_FR{% else %}en_US{% endif %}" />
+    <meta property="og:title" content="{{ page_title|default:default_title }}" />
+    <meta property="og:description" content="{{ site_description }}" />
+    <meta property="og:image" content="{{ og_image }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{ og_image }}" />
+    <script type="application/ld+json">{{ organization_json|safe }}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+    />
+    <script>
+      // Applique le thème avant le premier affichage (évite le flash blanc en mode nuit)
+      try {
+        var t = localStorage.getItem("bifanike-theme")
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+        document.documentElement.dataset.theme = t
+        document.documentElement.style.colorScheme = t
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/django.css' %}" />
+  </head>
+  <body>
+    {% if request.maintenance %}<div class="maintenance-preview">Site en maintenance — vous seul voyez cette page. <a href="{% url 'dashboard:maintenance' %}">Rallumer le site</a></div>{% endif %}
+    {% include "partials/header.html" %}
+    <main>{% block content %}{% endblock %}</main>
+    {% include "partials/partners_strip.html" %}
+    {% include "partials/footer.html" %}
+    <script src="{% static 'js/site.js' %}" defer></script>
+  </body>
+</html>

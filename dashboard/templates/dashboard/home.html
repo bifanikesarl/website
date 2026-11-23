@@ -1,0 +1,77 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}Tableau de bord{% endblock %}
+{% block heading %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bonjour {{ user.first_name|default:user.username }}</h1>
+    <p>Tout le contenu du site se modifie ici : diaporama, services, offres d'emploi, partenaires, textes et coordonnées.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'dashboard:add' 'offres' %}">{% icon "plus" 16 %} Nouvelle offre d'emploi</a>
+</div>
+
+<div class="stat-grid">
+  {% for s in stats %}
+    <a class="stat-card{% if s.accent and s.value %} is-accent{% endif %}" href="{{ s.url }}">
+      <span class="stat-icon">{% icon s.icon 20 %}</span>
+      <strong>{{ s.value }}</strong>
+      <small>{{ s.label }}</small>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <header class="panel-head"><h2>Dernières candidatures</h2><a href="{% url 'dashboard:applications' %}">Tout voir</a></header>
+    {% if applications %}
+      <ul class="item-list">
+        {% for a in applications %}
+          <li><a href="{% url 'dashboard:application' a.pk %}">
+            <span><strong>{{ a.full_name }}</strong><small>{{ a.offer }}</small></span>
+            <span class="status status-{{ a.status }}">{{ a.get_status_display }}</span>
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted">Aucune candidature pour l'instant.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Derniers messages</h2><a href="{% url 'dashboard:messages' %}">Tout voir</a></header>
+    {% if messages_list %}
+      <ul class="item-list">
+        {% for m in messages_list %}
+          <li><a href="{% url 'dashboard:message' m.pk %}">
+            <span><strong>{{ m.name }}</strong><small>{{ m.subject }}</small></span>
+            <span class="status {% if m.handled %}status-done{% else %}status-new{% endif %}">{% if m.handled %}Traité{% else %}À traiter{% endif %}</span>
+          </a></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted">Aucun message pour l'instant.</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <header class="panel-head"><h2>Offres d'emploi</h2><a href="{% url 'dashboard:list' 'offres' %}">Gérer les offres</a></header>
+  {% if offers %}
+    <ul class="item-list">
+      {% for o in offers %}
+        <li><a href="{% url 'dashboard:edit' 'offres' o.pk %}">
+          <span><strong>{{ o.title_fr }}</strong><small>{{ o.get_contract_type_display }} · {{ o.location }}{% if o.closing_date %} · jusqu'au {{ o.closing_date|date:"d/m/Y" }}{% endif %}</small></span>
+          <span class="status {% if o.status_label == 'En ligne' %}status-done{% elif o.status_label == 'Expirée' %}status-rejected{% else %}status-review{% endif %}">{{ o.status_label }}</span>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% else %}<p class="muted">Aucune offre. <a href="{% url 'dashboard:add' 'offres' %}">Créer la première offre</a>.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>Accès rapides</h2></header>
+  <div class="quick-grid">
+    {% for s in sections %}{% if s.group == "Contenu" %}
+      <a class="quick" href="{% url 'dashboard:list' s.slug %}">{% icon s.icon 18 %} {{ s.plural }}</a>
+    {% endif %}{% endfor %}
+    <a class="quick" href="{% url 'dashboard:texts' %}">{% icon "text" 18 %} Textes des pages</a>
+    <a class="quick" href="{% url 'dashboard:settings' %}">{% icon "settings" 18 %} Réglages du site</a>
+  </div>
+</section>
+{% endblock %}

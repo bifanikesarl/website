@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}Candidatures{% endblock %}
+{% block heading %}Candidatures{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Candidatures</h1>
+    <p>Candidatures reçues sur les offres publiées. Les CV et lettres ne sont visibles que d'ici.</p>
+  </div>
+</div>
+<form class="toolbar" method="get">
+  <select name="offre" data-autosubmit>
+    <option value="">Toutes les offres</option>
+    {% for o in offers %}<option value="{{ o.pk }}"{% if offer_id == o.pk|stringformat:"s" %} selected{% endif %}>{{ o.title_fr }}</option>{% endfor %}
+  </select>
+  <select name="statut" data-autosubmit>
+    <option value="">Tous les statuts</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <input class="search" type="search" name="q" value="{{ query }}" placeholder="Nom, email, téléphone…" />
+</form>
+<div class="panel panel-flush">
+  {% if page_obj.object_list %}
+  <table class="table">
+    <thead><tr><th>Reçue le</th><th>Candidat</th><th>Offre</th><th>Contact</th><th>Documents</th><th>Statut</th></tr></thead>
+    <tbody>
+      {% for a in page_obj %}
+        <tr>
+          <td>{{ a.created_at|date:"d/m/Y H:i" }}</td>
+          <td><a class="row-title" href="{% url 'dashboard:application' a.pk %}">{{ a.full_name }}</a></td>
+          <td>{{ a.offer }}</td>
+          <td><a href="mailto:{{ a.email }}">{{ a.email }}</a><br /><small>{{ a.phone }}</small></td>
+          <td class="nowrap">
+            <a class="doc-link" href="{% url 'dashboard:application_document' a.pk 'cv' %}">{% icon "download" 14 %} CV</a>
+            <a class="doc-link" href="{% url 'dashboard:application_document' a.pk 'cover_letter' %}">{% icon "download" 14 %} Lettre</a>
+          </td>
+          <td><span class="status status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty-state"><p>Aucune candidature{% if offer_id or status or query %} pour ces critères{% endif %}.</p></div>{% endif %}
+</div>
+{% with qs="offre="|add:offer_id|add:"&statut="|add:status|add:"&q="|add:query %}{% include "dashboard/pagination.html" %}{% endwith %}
+{% endblock %}

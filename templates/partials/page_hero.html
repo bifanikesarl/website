@@ -1,0 +1,21 @@
+{% load site_tags %}<section class="page-hero" style="background-image: url('{{ hero.image }}');{% if hero.position %} background-position: {{ hero.position }};{% endif %}"{% if hero.photos %} data-slider data-delay="4000"{% endif %}>
+  {% if hero.photos %}
+    <div class="hero-slides" aria-hidden="true">
+      {% for photo in hero.photos %}
+        <div class="hero-slide{% if forloop.first %} is-active{% endif %}" data-slide style="background-image: url('{{ photo }}');{% if hero.position %} background-position: {{ hero.position }};{% endif %}"></div>
+      {% endfor %}
+    </div>
+    <button class="slide-pause" type="button" data-pause
+      data-label-pause="{% if fr %}Mettre le défilement en pause{% else %}Pause slideshow{% endif %}"
+      data-label-play="{% if fr %}Reprendre le défilement{% else %}Resume slideshow{% endif %}"
+      aria-label="{% if fr %}Mettre le défilement en pause{% else %}Pause slideshow{% endif %}">
+      <span class="pause-icon">{% icon "pause" 16 %}</span><span class="play-icon">{% icon "play" 16 %}</span>
+    </button>
+  {% endif %}
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <span class="hero-kicker">{{ hero.kicker }}</span>
+    <h1>{{ hero.title }}</h1>
+    <p>{{ hero.body }}</p>
+  </div>
+</section>

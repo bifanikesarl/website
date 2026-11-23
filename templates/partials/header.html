@@ -1,0 +1,37 @@
+{% load site_tags %}<header class="site-header">
+  <div class="header-inner">
+    <a href="{% url 'home' %}" class="logo" aria-label="BIFANIKE SARL — Accueil">
+      <img src="{{ logo }}" alt="BIFANIKE SARL – Satisfaction is our concern" />
+    </a>
+    <nav id="main-nav">
+      {% for item in nav %}
+        <a href="{{ item.url }}"{% if item.active %} class="nav-active" aria-current="page"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="header-actions">
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        data-label-light="{% if fr %}Nuit{% else %}Dark{% endif %}"
+        data-label-dark="{% if fr %}Jour{% else %}Light{% endif %}"
+        data-aria-light="{% if fr %}Activer le mode nuit{% else %}Switch to dark mode{% endif %}"
+        data-aria-dark="{% if fr %}Activer le mode jour{% else %}Switch to light mode{% endif %}"
+      >
+        <span class="theme-icon theme-icon-light">{% icon "moon" 17 %}</span>
+        <span class="theme-icon theme-icon-dark">{% icon "sun" 17 %}</span>
+        <span data-theme-label>{% if fr %}Nuit{% else %}Dark{% endif %}</span>
+      </button>
+      <div class="lang" role="group" aria-label="{% if fr %}Langue{% else %}Language{% endif %}">
+        <a href="{% url 'set_language' 'fr' %}?next={{ request.get_full_path|urlencode }}"{% if fr %} class="active" aria-current="true"{% endif %}>FR</a>
+        <span>/</span>
+        <a href="{% url 'set_language' 'en' %}?next={{ request.get_full_path|urlencode }}"{% if not fr %} class="active" aria-current="true"{% endif %}>EN</a>
+      </div>
+      <a class="btn btn-primary" href="{% url 'contact' %}">{{ txt.header_contact_button }} {% icon "arrow" 17 %}</a>
+      <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+        <span class="menu-icon-open">{% icon "menu" %}</span>
+        <span class="menu-icon-close">{% icon "close" %}</span>
+      </button>
+    </div>
+  </div>
+</header>

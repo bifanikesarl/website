@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+{% block content %}
+<section class="hero" data-slider data-delay="5000" data-hero{% if not slides %} style="background-image: url('{{ team_image }}')"{% endif %}>
+  <div class="hero-slides" aria-hidden="true">
+    {% for s in slides %}
+      <div class="hero-slide{% if forloop.first %} is-active{% endif %}" data-slide style="background-image: url('{{ s.image }}')"></div>
+    {% endfor %}
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="container hero-content">
+    <span class="hero-kicker">{{ txt.home_hero_kicker }}</span>
+    <h1>{{ txt.home_hero_title }}</h1>
+    <p>{{ txt.home_hero_body }}</p>
+    <div class="button-row">
+      <a class="btn btn-primary" href="{% url 'services' %}">{{ txt.home_hero_cta }} {% icon "arrow" %}</a>
+      <a class="btn btn-light" href="{% url 'contact' %}">{{ txt.home_hero_cta2 }}</a>
+    </div>
+  </div>
+  {% if slides %}
+  <div class="hero-controls">
+    <div class="hero-caption" data-caption>
+      <span data-caption-number>{{ slides.0.number }}</span>
+      <strong data-caption-text>{{ slides.0.caption }}</strong>
+    </div>
+    <script type="application/json" data-captions>[{% for s in slides %}{"n": "{{ s.number }}", "c": "{{ s.caption|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
+    {% if slides|length > 1 %}
+    <div class="hero-dots">
+      {% for s in slides %}
+        <button type="button" data-dot="{{ forloop.counter0 }}"{% if forloop.first %} class="active"{% endif %} aria-label="{% if fr %}Diapositive{% else %}Slide{% endif %} {{ forloop.counter }}"><i></i></button>
+      {% endfor %}
+    </div>
+    <div class="hero-arrows">
+      <button type="button" data-pause
+        data-label-pause="{% if fr %}Mettre le défilement en pause{% else %}Pause slideshow{% endif %}"
+        data-label-play="{% if fr %}Reprendre le défilement{% else %}Resume slideshow{% endif %}"
+        aria-label="{% if fr %}Mettre le défilement en pause{% else %}Pause slideshow{% endif %}">
+        <span class="pause-icon">{% icon "pause" 16 %}</span><span class="play-icon">{% icon "play" 16 %}</span>
+      </button>
+      <button type="button" data-prev aria-label="{% if fr %}Précédent{% else %}Previous{% endif %}">
+        <span style="display: inline-flex; transform: rotate(180deg)">{% icon "arrow" 18 %}</span>
+      </button>
+      <button type="button" data-next aria-label="{% if fr %}Suivant{% else %}Next{% endif %}">{% icon "arrow" 18 %}</button>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="intro section">
+  <div class="container intro-grid">
+    <div class="image-frame">
+      <div class="intro-logo" data-intro-logo>
+        <span class="corner tl"></span>
+        <span class="corner br"></span>
+        <div class="intro-logo-tilt">
+          <img src="{{ logo }}" alt="{{ company.name }}" />
+        </div>
+        <span class="intro-logo-line"></span>
+      </div>
+    </div>
+    <div>
+      {% include "partials/section_title.html" with kicker=txt.home_intro_kicker title=txt.home_intro_title body="" center=False %}
+      <p class="lead">{{ txt.home_intro_body }}</p>
+      {% if txt.home_slogan %}<p class="brand-slogan">{{ txt.home_slogan }}</p>{% endif %}
+      <a class="btn btn-secondary" href="{% url 'about' %}">{{ txt.home_intro_button }} {% icon "arrow" %}</a>
+    </div>
+  </div>
+</section>
+
+{% if pillars %}
+<section class="services section">
+  <div class="container">
+    {% include "partials/section_title.html" with kicker=txt.home_services_kicker title=txt.home_services_title body=txt.home_services_body center=False %}
+    <div class="service-grid">
+      {% for pillar in pillars %}
+        <article class="service-card" data-href="{% url 'services' %}#{{ pillar.first_slug }}">
+          {% if pillar.image %}<img src="{{ pillar.image }}" alt="" loading="lazy" decoding="async" />{% endif %}
+          <div class="card-shade"></div>
+          <div class="card-number">{{ pillar.number }}</div>
+          <div class="service-card-content">
+            <h3>{{ pillar.title }}</h3>
+            <p>{{ pillar.summary }}</p>
+            <small class="service-card-list">{{ pillar.service_list }}</small>
+            <a href="{% url 'services' %}#{{ pillar.first_slug }}">{{ txt.home_services_button }} {% icon "arrow" 17 %}</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="why section">
+  <div class="container why-grid">
+    {% include "partials/section_title.html" with kicker=txt.home_why_kicker title=txt.home_why_title body=txt.home_why_body center=False %}
+    <div class="values-grid">
+      {% for v in values %}
+        <div class="value">
+          <span class="icon-box">{% icon v.icon 26 %}</span>
+          <h3>{{ v.title }}</h3>
+          <p>{{ v.body }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if projects %}
+<section class="projects section">
+  <div class="container">
+    <div class="split-title">
+      {% include "partials/section_title.html" with kicker=txt.home_projects_kicker title=txt.home_projects_title body=txt.home_projects_body center=False %}
+      <a class="btn btn-ghost" href="{% url 'projects' %}">{{ txt.home_projects_button }} {% icon "arrow" %}</a>
+    </div>
+    <div class="project-grid home-projects">
+      {% for p in projects %}{% include "partials/project_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if commitments %}
+<section class="testimonials section">
+  <div class="container">
+    <div class="testimonials-heading">
+      {% include "partials/section_title.html" with kicker=txt.home_commit_kicker title=txt.home_commit_title body=txt.home_commit_body center=False %}
+    </div>
+    <div class="testimonial-grid">
+      {% for c in commitments %}
+        <article class="testimonial-card">
+          <div class="testimonial-top">
+            <span class="quote-mark">{% icon c.icon 26 %}</span>
+            <span class="testimonial-index">{{ c.number }}</span>
+          </div>
+          <h3 class="commitment-title">{{ c.title }}</h3>
+          <p class="commitment-copy">{{ c.body }}</p>
+          <div class="testimonial-author">
+            <span class="testimonial-avatar">{% icon c.icon 18 %}</span>
+            <div>
+              <strong>{{ c.detail }}</strong>
+              <small>{{ company.name }}</small>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% include "partials/contact_section.html" with compact=True %}
+{% endblock %}

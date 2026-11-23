@@ -1,0 +1,142 @@
+﻿import shutil
+import tempfile
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from . import models
+from .models import JobApplication, JobOffer
+
+TMP_MEDIA = tempfile.mkdtemp()
+
+
+def pdf(name="cv.pdf", size=1000):
+    return SimpleUploadedFile(name, b"%PDF-1.4 " + b"0" * size, content_type="application/pdf")
+
+
+@override_settings(PRIVATE_MEDIA_ROOT=TMP_MEDIA)
+class JobOfferTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        models.private_storage.location = TMP_MEDIA
+        models.private_storage.base_location = TMP_MEDIA
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(TMP_MEDIA, ignore_errors=True)
+        super().tearDownClass()
+
+    def make_offer(self, **kwargs):
+        data = dict(title_fr="Opérateur d'engins", summary_fr="Résumé", description_fr="Description", is_published=True)
+        data.update(kwargs)
+        return JobOffer.objects.create(**data)
+
+    def apply(self, offer, **files):
+        data = {
+            "full_name": "Jean Test",
+            "email": "jean@example.com",
+            "phone": "+243000000000",
+            "consent": "on",
+            "cv": files.get("cv", pdf()),
+            "cover_letter": files.get("cover_letter", pdf("lettre.pdf")),
+        }
+        return self.client.post(reverse("job_detail", args=[offer.slug]), data)
+
+    def test_list_shows_only_open_published_offers(self):
+        self.make_offer(title_fr="Publiée")
+        self.make_offer(title_fr="Brouillon", is_published=False)
+        self.make_offer(title_fr="Expirée", closing_date=timezone.localdate() - timedelta(days=1))
+        html = self.client.get(reverse("jobs")).content.decode()
+        self.assertIn("Publiée", html)
+        self.assertNotIn("Brouillon", html)
+        self.assertNotIn("Expirée", html)
+
+    def test_application_to_published_offer_is_saved(self):
+        offer = self.make_offer()
+        response = self.apply(offer)
+        self.assertEqual(response.status_code, 302)
+        application = JobApplication.objects.get()
+        self.assertEqual(application.offer, offer)
+        self.assertTrue(application.cv.name.startswith("candidatures/"))
+
+    def test_unpublished_offer_is_hidden_and_refuses_applications(self):
+        offer = self.make_offer(is_published=False)
+        self.assertEqual(self.client.get(reverse("job_detail", args=[offer.slug])).status_code, 404)
+        self.assertEqual(self.apply(offer).status_code, 404)
+        self.assertFalse(JobApplication.objects.exists())
+
+    def test_expired_offer_refuses_applications(self):
+        offer = self.make_offer(closing_date=timezone.localdate() - timedelta(days=1))
+        self.apply(offer)
+        self.assertFalse(JobApplication.objects.exists())
+
+    def test_wrong_file_type_is_rejected(self):
+        offer = self.make_offer()
+        exe = SimpleUploadedFile("cv.exe", b"MZ", content_type="application/octet-stream")
+        response = self.apply(offer, cv=exe)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(JobApplication.objects.exists())
+
+    def test_too_large_file_is_rejected(self):
+        offer = self.make_offer()
+        self.apply(offer, cv=pdf(size=models.MAX_DOCUMENT_SIZE + 1))
+        self.assertFalse(JobApplication.objects.exists())
+
+    def test_documents_are_staff_only(self):
+        offer = self.make_offer()
+        self.apply(offer)
+        application = JobApplication.objects.get()
+        url = reverse("dashboard:application_document", args=[application.pk, "cv"])
+        self.assertEqual(self.client.get(url).status_code, 302)  # renvoi vers la connexion de la gestion
+        staff = get_user_model().objects.create_user("rh", password="x", is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])
+
+
+class ProjectsByServiceTests(TestCase):
+    """Boutons « réalisations » : un service choisi affiche ses photos."""
+
+    @classmethod
+    def setUpTestData(cls):
+        pillar = models.ServicePillar.objects.create(title_fr="Mines", summary_fr="Pôle mines")
+        cls.welding = models.Service.objects.create(
+            pillar=pillar, slug="soudure", title_fr="Soudure", summary_fr="Soudure industrielle",
+            detail_fr="Détail", image="services/soudure.jpg",
+        )
+        cls.transport = models.Service.objects.create(
+            pillar=pillar, slug="transport", title_fr="Transport", summary_fr="Transport de minerai",
+            detail_fr="Détail", image="services/transport.jpg",
+        )
+        models.Service.objects.create(pillar=pillar, slug="sans-photo", title_fr="Sans photo", summary_fr="-", detail_fr="-")
+
+    def test_all_services_listed_by_default(self):
+        html = self.client.get(reverse("projects")).content.decode()
+        self.assertIn("?service=soudure", html)
+        self.assertIn("?service=transport", html)
+        self.assertNotIn("?service=sans-photo", html)  # aucun bouton pour un service sans photo
+        self.assertIn("project-card", html)
+        self.assertNotIn("data-viewer", html)
+
+    def test_selected_service_shows_its_photos_only(self):
+        html = self.client.get(reverse("projects"), {"service": "soudure"}).content.decode()
+        self.assertIn("services/soudure.jpg", html)
+        self.assertNotIn("services/transport.jpg", html)
+        self.assertIn("data-viewer", html)
+        self.assertIn('aria-current="page">Soudure<', html)
+
+    def test_unknown_service_falls_back_to_all(self):
+        response = self.client.get(reverse("projects"), {"service": "inconnu"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("project-card", response.content.decode())
+
+    def test_services_page_links_to_service_projects(self):
+        html = self.client.get(reverse("services")).content.decode()
+        self.assertIn(reverse("projects") + "?service=soudure#realisations", html)
+        self.assertNotIn("?service=sans-photo", html)

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+<section class="section legal">
+  <div class="container">
+    {% for s in sections %}
+      <div>
+        <small>{{ s.number }}</small>
+        <h2>{{ s.title }}</h2>
+        <p>{{ s.body }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

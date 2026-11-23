@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}{{ application.full_name }}{% endblock %}
+{% block heading %}<a href="{% url 'dashboard:applications' %}">Candidatures</a> / {{ application.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ application.full_name }}</h1>
+    <p>Candidature à « <a href="{% url 'dashboard:edit' 'offres' application.offer.pk %}">{{ application.offer }}</a> », reçue le {{ application.created_at|date:"d/m/Y à H:i" }}.</p>
+  </div>
+  <span class="status status-{{ application.status }} status-lg">{{ application.get_status_display }}</span>
+</div>
+<div class="grid-2">
+  <section class="panel">
+    <header class="panel-head"><h2>Candidat</h2></header>
+    <dl class="facts">
+      <div><dt>Email</dt><dd><a href="mailto:{{ application.email }}">{{ application.email }}</a></dd></div>
+      <div><dt>Téléphone</dt><dd><a href="tel:{{ application.phone }}">{{ application.phone }}</a></dd></div>
+      <div><dt>Langue du site</dt><dd>{% if application.lang == "en" %}Anglais{% else %}Français{% endif %}</dd></div>
+    </dl>
+    <h3 class="sub">Message</h3>
+    <div class="message-body">{{ application.message|default:"(pas de message)"|linebreaks }}</div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Documents</h2></header>
+    <div class="doc-cards">
+      <div class="doc-card">
+        {% icon "file" 22 %}
+        <strong>CV</strong>
+        <div>
+          <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:application_document' application.pk 'cv' %}">{% icon "download" 14 %} Télécharger</a>
+          {% if application.cv.name|lower|slice:"-4:" == ".pdf" %}<a class="btn btn-link btn-sm" href="{% url 'dashboard:application_document' application.pk 'cv' %}?voir=1" target="_blank" rel="noopener">Ouvrir</a>{% endif %}
+        </div>
+      </div>
+      <div class="doc-card">
+        {% icon "file" 22 %}
+        <strong>Lettre de motivation</strong>
+        <div>
+          <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:application_document' application.pk 'cover_letter' %}">{% icon "download" 14 %} Télécharger</a>
+          {% if application.cover_letter.name|lower|slice:"-4:" == ".pdf" %}<a class="btn btn-link btn-sm" href="{% url 'dashboard:application_document' application.pk 'cover_letter' %}?voir=1" target="_blank" rel="noopener">Ouvrir</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    <h3 class="sub">Suivi</h3>
+    <form method="post" class="status-form">
+      {% csrf_token %}
+      <select name="status">
+        {% for value, label in statuses %}<option value="{{ value }}"{% if application.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Mettre à jour le statut</button>
+    </form>
+  </section>
+</div>
+<form class="danger-zone" method="post" action="{% url 'dashboard:application_delete' application.pk %}" data-confirm="Supprimer cette candidature et ses documents ? Cette action est irréversible.">
+  {% csrf_token %}
+  <div><strong>Supprimer la candidature</strong><small>Le CV et la lettre sont effacés définitivement.</small></div>
+  <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Supprimer</button>
+</form>
+{% endblock %}

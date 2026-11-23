@@ -1,0 +1,13 @@
+{% load site_tags %}<a class="project-card is-album" href="{% url 'album' p.slug %}" data-category="{{ p.key }}">
+  <div class="project-image">
+    <img src="{{ p.image }}" alt="" loading="lazy" />
+    <span class="album-count">{% icon "image" 13 %} {{ p.count }} photo{{ p.count|pluralize }}</span>
+  </div>
+  <div class="project-meta">
+    <div>
+      <small>{{ p.category }}</small>
+      <h3>{{ p.title }}</h3>
+    </div>
+    <span class="project-arrow" aria-hidden="true">{% icon "arrow" %}</span>
+  </div>
+</a>

@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}Maintenance{% endblock %}
+{% block heading %}Maintenance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Maintenance du site</h1>
+<p>Coupe tout le site : chaque page affiche un message unique « site momentanément indisponible ». Les visiteurs et tous les autres comptes, administrateurs compris, n'ont plus accès ni au site ni à la gestion. Vous seul gardez l'accès pour vérifier et rallumer le site.</p></div></div>
+
+<div class="flash {% if settings_obj.maintenance_enabled %}flash-error{% else %}flash-success{% endif %}">
+  {% if settings_obj.maintenance_enabled %}
+    Le site est <strong>coupé</strong>{% if settings_obj.maintenance_since %} depuis le {{ settings_obj.maintenance_since|date:"d/m/Y à H:i" }}{% endif %}.
+  {% else %}
+    Le site est <strong>en ligne</strong>.
+  {% endif %}
+</div>
+
+<form method="post" class="edit-form"{% if not settings_obj.maintenance_enabled %} data-confirm="Couper le site si la case est cochée ? Les visiteurs ne verront plus que le message de maintenance."{% endif %}>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <section class="panel">
+    <div class="form-grid">
+      {% for field in form %}{% include "dashboard/field.html" %}{% endfor %}
+    </div>
+  </section>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn btn-link" href="/" target="_blank" rel="noopener">{% icon "external" 16 %} Voir le site</a>
+  </div>
+</form>
+{% endblock %}

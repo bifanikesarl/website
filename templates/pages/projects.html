@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section id="realisations" class="section project-browser">
+  <div class="container">
+    {% if projects %}
+      {# Un bouton par service : un clic affiche les photos de ce service (adresse partageable ?service=…) #}
+      <nav class="filter-bar" aria-label="{{ txt.projects_hero_kicker }}">
+        <a href="{% url 'projects' %}#realisations"{% if not selected %} class="active" aria-current="page"{% endif %}>{{ txt.projects_filter_all }}</a>
+        {% for p in projects %}
+          <a href="{% url 'projects' %}?service={{ p.slug }}#realisations"{% if selected.slug == p.slug %} class="active" aria-current="page"{% endif %}>{{ p.category }}</a>
+        {% endfor %}
+      </nav>
+
+      {% if selected %}
+        <div class="album-page selected-service" data-album data-title="{{ selected.category }}">
+          <div class="album-bar">
+            <div class="selected-service-title">
+              <span class="eyebrow">{{ selected.category }}</span>
+              <h2>{{ selected.title }}</h2>
+            </div>
+            <div class="selected-service-actions">
+              <span class="album-total">{% icon "image" 15 %} {{ selected.count }} photo{{ selected.count|pluralize }}</span>
+              <a class="btn btn-ghost" href="{% url 'services' %}#{{ selected.slug }}">{{ txt.projects_service_link }} {% icon "arrow" %}</a>
+            </div>
+          </div>
+          {% include "partials/album_gallery.html" %}
+        </div>
+      {% else %}
+        <div class="project-grid all-projects">
+          {% for p in projects %}{% include "partials/project_card.html" %}{% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        {% icon "image" 32 %}
+        <h3>{{ txt.projects_empty_title }}</h3>
+        <p>{{ txt.projects_empty_body }}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

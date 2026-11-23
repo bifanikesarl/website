@@ -1,0 +1,70 @@
+{% load static site_tags %}<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{% block title %}Gestion{% endblock %} · BIFANIKE</title>
+    <link rel="icon" type="image/png" href="{% static 'favicon-32.png' %}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="{% static 'css/icons.css' %}" />
+    <link rel="stylesheet" href="{% static 'dashboard/dashboard.css' %}" />
+  </head>
+  <body class="dash">
+    <aside class="dash-sidebar" id="dash-sidebar">
+      <a class="dash-brand" href="{% url 'dashboard:home' %}">
+        <img src="{% static 'img/bifanike-logo.webp' %}" alt="BIFANIKE" />
+        <span>Gestion du site</span>
+      </a>
+      <nav class="dash-nav">
+        <a href="{% url 'dashboard:home' %}" class="{% if active == 'home' %}is-active{% endif %}">{% icon "grid" 18 %} Tableau de bord</a>
+
+        <span class="dash-nav-title">Recrutement</span>
+        <a href="{% url 'dashboard:list' 'offres' %}" class="{% if active == 'offres' %}is-active{% endif %}">{% icon "file" 18 %} Offres d'emploi</a>
+        <a href="{% url 'dashboard:applications' %}" class="{% if active == 'applications' %}is-active{% endif %}">{% icon "users" 18 %} Candidatures{% if new_applications %}<b class="badge">{{ new_applications }}</b>{% endif %}</a>
+
+        <span class="dash-nav-title">Demandes</span>
+        <a href="{% url 'dashboard:messages' %}" class="{% if active == 'messages' %}is-active{% endif %}">{% icon "mail" 18 %} Messages de contact{% if new_messages %}<b class="badge">{{ new_messages }}</b>{% endif %}</a>
+
+        <span class="dash-nav-title">Contenu du site</span>
+        {% for s in sections %}{% if s.group == "Contenu" %}
+          <a href="{% url 'dashboard:list' s.slug %}" class="{% if active == s.slug %}is-active{% endif %}">{% icon s.icon 18 %} {{ s.plural }}</a>
+        {% endif %}{% endfor %}
+        <a href="{% url 'dashboard:texts' %}" class="{% if active == 'texts' %}is-active{% endif %}">{% icon "text" 18 %} Textes des pages</a>
+
+        <span class="dash-nav-title">Configuration</span>
+        <a href="{% url 'dashboard:settings' %}" class="{% if active == 'settings' %}is-active{% endif %}">{% icon "settings" 18 %} Réglages du site</a>
+        {% if user.is_superuser %}<a href="{% url 'dashboard:users' %}" class="{% if active == 'users' %}is-active{% endif %}">{% icon "user" 18 %} Utilisateurs</a>{% endif %}
+        {% if can_maintenance %}<a href="{% url 'dashboard:maintenance' %}" class="{% if active == 'maintenance' %}is-active{% endif %}">{% icon "shield" 18 %} Maintenance{% if maintenance_on %}<b class="badge">coupé</b>{% endif %}</a>{% endif %}
+      </nav>
+    </aside>
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <button type="button" class="dash-menu" data-sidebar-toggle aria-controls="dash-sidebar" aria-expanded="false" aria-label="Menu">{% icon "menu" 22 %}</button>
+        <div class="dash-topbar-title">{% block heading %}{% endblock %}</div>
+        <div class="dash-topbar-actions">
+          <a class="dash-link" href="/" target="_blank" rel="noopener">{% icon "external" 16 %} Voir le site</a>
+          <details class="dash-account">
+            <summary>{% icon "user" 16 %} {{ user.get_full_name|default:user.username }}</summary>
+            <div>
+              <a href="{% url 'dashboard:password' %}">Changer mon mot de passe</a>
+              <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">{% icon "logout" 16 %} Se déconnecter</button></form>
+            </div>
+          </details>
+        </div>
+      </header>
+      <main class="dash-content">
+        {% if maintenance_on and active != "maintenance" %}<div class="flash flash-error">Le site est en maintenance : seuls vous et la page de maintenance sont accessibles. <a href="{% url 'dashboard:maintenance' %}">Rallumer le site</a></div>{% endif %}
+        {% if messages %}
+          <div class="dash-flash">
+            {% for message in messages %}<div class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script src="{% static 'dashboard/dashboard.js' %}" defer></script>
+  </body>
+</html>

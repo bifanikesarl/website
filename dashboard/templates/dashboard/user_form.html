@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}{% if account %}{{ account.username }}{% else %}Nouveau compte{% endif %}{% endblock %}
+{% block heading %}<a href="{% url 'dashboard:users' %}">Utilisateurs</a> / {% if account %}{{ account.username }}{% else %}Nouveau compte{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if account %}{{ account.username }}{% else %}Nouveau compte{% endif %}</h1>
+<p>Un éditeur modifie le contenu, les offres, les candidatures et les messages. Un administrateur gère en plus les comptes des éditeurs ; un administrateur principal gère aussi les administrateurs.</p></div></div>
+<form method="post" class="edit-form">
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <section class="panel">
+    <div class="form-grid">
+      {% for field in form %}{% include "dashboard/field.html" %}{% endfor %}
+    </div>
+  </section>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn btn-link" href="{% url 'dashboard:users' %}">Annuler</a>
+  </div>
+</form>
+{% if can_delete %}
+  <form class="danger-zone" method="post" action="{% url 'dashboard:user_delete' account.pk %}" data-confirm="Supprimer le compte « {{ account.username }} » ?">
+    {% csrf_token %}
+    <div><strong>Supprimer le compte</strong><small>Pour bloquer l'accès sans supprimer, décochez plutôt « compte actif ».</small></div>
+    <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Supprimer</button>
+  </form>
+{% endif %}
+{% endblock %}

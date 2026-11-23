@@ -1,0 +1,73 @@
+{% load site_tags %}<section id="contact" class="contact-section section{% if compact %} compact{% endif %}">
+  <div class="container contact-grid">
+    <div>
+      {% include "partials/section_title.html" with kicker=txt.contact_kicker title=txt.contact_title body=txt.contact_body center=False %}
+      <div class="contact-list">
+        <div class="contact-address">
+          <small>{% if fr %}Adresse{% else %}Address{% endif %}</small>
+          <p>{{ company.address }}</p>
+          <a href="{{ maps_url }}" target="_blank" rel="noreferrer">{% if fr %}Voir l’adresse sur la carte{% else %}View address on map{% endif %}</a>
+        </div>
+        <div>
+          <small>{% if fr %}Téléphone{% else %}Phone{% endif %}</small>
+          <p>{% for phone in company.phones %}<a href="tel:{{ phone.value }}">{{ phone.display }}</a>{% if not forloop.last %}<br />{% endif %}{% endfor %}</p>
+        </div>
+        <div>
+          <small>Email</small>
+          <p><a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" method="post" action="{% url 'contact' %}" data-contact-form>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}" />
+      <div class="form-row">
+        <label class="field">
+          <span>{% if fr %}Nom complet{% else %}Full name{% endif %} *</span>
+          <input type="text" name="name" autocomplete="name" required maxlength="150" value="{{ form.name.value|default_if_none:'' }}" />
+        </label>
+        <label class="field">
+          <span>{% if fr %}Entreprise{% else %}Company{% endif %}</span>
+          <input type="text" name="company" autocomplete="organization" maxlength="150" value="{{ form.company.value|default_if_none:'' }}" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field">
+          <span>{% if fr %}Email professionnel{% else %}Business email{% endif %} *</span>
+          <input type="email" name="email" autocomplete="email" required value="{{ form.email.value|default_if_none:'' }}" />
+        </label>
+        <label class="field">
+          <span>{% if fr %}Téléphone{% else %}Phone{% endif %}</span>
+          <input type="tel" name="phone" autocomplete="tel" maxlength="40" value="{{ form.phone.value|default_if_none:'' }}" />
+        </label>
+      </div>
+      <label class="field">
+        <span>{% if fr %}Sujet{% else %}Subject{% endif %} *</span>
+        <input type="text" name="subject" required maxlength="200" value="{{ form.subject.value|default_if_none:'' }}" />
+      </label>
+      <label class="field">
+        <span>Message *</span>
+        <textarea name="message" required rows="5">{{ form.message.value|default_if_none:'' }}</textarea>
+      </label>
+      <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="checkbox">
+        <input type="checkbox" name="consent" required />
+        <span>{% if fr %}J’accepte le traitement de mes données pour répondre à cette demande{% else %}I consent to the processing of my data to respond to this inquiry{% endif %} (<a href="{% url 'privacy' %}">{% if fr %}politique de confidentialité{% else %}privacy policy{% endif %}</a>).</span>
+      </label>
+      <div aria-live="polite">
+        {% for message in messages %}
+          <div class="form-success">{% icon "check" %} {{ message }}</div>
+        {% endfor %}
+        {% if form.errors %}
+          <div class="form-error">
+            {% if fr %}Merci de vérifier les champs du formulaire.{% else %}Please check the form fields.{% endif %}
+            {% for field, errors in form.errors.items %}{% for error in errors %} {{ error }}{% endfor %}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit" data-label-sending="{% if fr %}Envoi...{% else %}Sending...{% endif %}">
+        <span data-submit-label>{% if fr %}Envoyer la demande{% else %}Send inquiry{% endif %}</span> {% icon "arrow" %}
+      </button>
+    </form>
+  </div>
+</section>

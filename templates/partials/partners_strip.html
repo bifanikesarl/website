@@ -1,0 +1,17 @@
+{% load site_tags %}{% if partners %}<section class="partners">
+  <div class="container">
+    <span class="eyebrow">{{ txt.partners_strip_kicker }}</span>
+    <a class="partners-link" href="{% url 'partners' %}">{{ txt.partners_strip_link }} {% icon "arrow" 15 %}</a>
+  </div>
+  <div class="partners-track-wrap">
+    {# La liste est doublée pour que le défilement boucle sans saut #}
+    <ul class="partners-track">
+      {% for p in partners %}
+        <li style="color: {{ p.color }}">{% if p.logo %}<img src="{{ p.logo }}" alt="{{ p.name }}" loading="lazy" decoding="async" />{% else %}<span>{{ p.name }}</span>{% endif %}</li>
+      {% endfor %}
+      {% for p in partners %}
+        <li aria-hidden="true" style="color: {{ p.color }}">{% if p.logo %}<img src="{{ p.logo }}" alt="" loading="lazy" decoding="async" />{% else %}<span>{{ p.name }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>{% endif %}

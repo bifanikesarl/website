@@ -1,0 +1,63 @@
+/* Icônes Flaticon UIcons — Regular Rounded (https://www.flaticon.com/uicons).
+   Licence Flaticon : utilisation gratuite avec mention « Uicons by Flaticon » (voir le pied de page).
+   Seules les icônes utilisées par le site sont déclarées ici. */
+@font-face {
+  font-family: "uicons-regular-rounded";
+  src: url("../fonts/uicons-regular-rounded.woff2") format("woff2"),
+       url("../fonts/uicons-regular-rounded.woff") format("woff");
+  font-display: block;
+}
+.fi { display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 1; }
+.fi:before {
+  font-family: "uicons-regular-rounded" !important;
+  font-style: normal; font-weight: normal !important; font-variant: normal; text-transform: none;
+  line-height: 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.fi-arrow:before { content: "\f19e"; }  /* arrow-small-right */
+.fi-menu:before { content: "\f925"; }  /* menu-burger */
+.fi-close:before { content: "\f4f6"; }  /* cross-small */
+.fi-check:before { content: "\f3c8"; }  /* check */
+.fi-briefcase:before { content: "\f2e9"; }  /* briefcase */
+.fi-layers:before { content: "\f87c"; }  /* layers */
+.fi-shield:before { content: "\fbdb"; }  /* shield-check */
+.fi-users:before { content: "\fea6"; }  /* users */
+.fi-search:before { content: "\fbba"; }  /* search */
+.fi-sun:before { content: "\fd17"; }  /* sun */
+.fi-moon:before { content: "\f972"; }  /* moon */
+.fi-pause:before { content: "\fa0c"; }  /* pause */
+.fi-play:before { content: "\fa9e"; }  /* play */
+.fi-home:before { content: "\f7b8"; }  /* home */
+.fi-handshake:before { content: "\f779"; }  /* handshake */
+.fi-target:before { content: "\f307"; }  /* bullseye-arrow */
+.fi-image:before { content: "\fa78"; }  /* picture */
+.fi-share:before { content: "\fbd5"; }  /* share */
+.fi-file:before { content: "\f57a"; }  /* document */
+.fi-lock:before { content: "\f8d5"; }  /* lock */
+.fi-mail:before { content: "\f5de"; }  /* envelope */
+.fi-settings:before { content: "\fbd2"; }  /* settings */
+.fi-text:before { content: "\fd85"; }  /* text */
+.fi-logout:before { content: "\fc0c"; }  /* sign-out-alt */
+.fi-external:before { content: "\f1b3"; }  /* arrow-up-right-from-square */
+.fi-eye:before { content: "\f5f8"; }  /* eye */
+.fi-eye-off:before { content: "\f5f5"; }  /* eye-crossed */
+.fi-trash:before { content: "\fe17"; }  /* trash */
+.fi-plus:before { content: "\faac"; }  /* plus */
+.fi-up:before { content: "\f156"; }  /* angle-small-up */
+.fi-down:before { content: "\f153"; }  /* angle-small-down */
+.fi-edit:before { content: "\fa29"; }  /* pencil */
+.fi-grid:before { content: "\f16c"; }  /* apps */
+.fi-download:before { content: "\f591"; }  /* download */
+.fi-user:before { content: "\fea0"; }  /* user */
+
+/* Icônes illustrées des sections « Pourquoi nous choisir » et « Nos engagements » */
+.fi-method:before { content: "\f43a"; }  /* clipboard-list-check */
+.fi-integrated:before { content: "\faeb"; }  /* puzzle-pieces */
+.fi-safety:before { content: "\f77a"; }  /* hard-hat */
+.fi-client:before { content: "\f513"; }  /* customer-care */
+.fi-safety-worker:before { content: "\fe85"; }  /* user-helmet-safety */
+.fi-skills:before { content: "\fe98"; }  /* user-skill-gear */
+.fi-trust:before { content: "\f778"; }  /* handshake-trust */
+.fi-building:before { content: "\f303"; }  /* building */
+.fi-growth:before { content: "\f3a5"; }  /* chart-line-up */
+.fi-network:before { content: "\fa2f"; }  /* people-network-partner */
+.fi-solidarity:before { content: "\f770"; }  /* hands-heart */

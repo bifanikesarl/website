@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}{% if obj %}{{ obj }}{% else %}Ajouter {{ section.singular }}{% endif %}{% endblock %}
+{% block heading %}<a href="{% url 'dashboard:list' section.slug %}">{{ section.plural }}</a> / {% if obj %}Modifier{% else %}Ajouter{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if obj %}{{ obj }}{% else %}Ajouter {{ section.singular }}{% endif %}</h1>
+    {% if section.help %}<p>{{ section.help }}</p>{% endif %}
+  </div>
+  {% if view_url %}<a class="btn btn-ghost" href="{{ view_url }}" target="_blank" rel="noopener">{% icon "external" 16 %} Voir sur le site</a>{% endif %}
+</div>
+
+<form method="post" enctype="multipart/form-data" class="edit-form">
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+  <section class="panel">
+    {% for row in rows %}
+      <div class="form-row{% if row|length == 2 %} cols-2{% endif %}">
+        {% for field in row %}{% include "dashboard/field.html" %}{% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+
+  {% if formset %}
+    <section class="panel">
+      <header class="panel-head"><h2>{{ section.inline.label }}</h2></header>
+      <p class="muted small">Avec deux photos ou plus, elles défilent en diaporama sur la page Services et forment l'album de la page Réalisations. Remplissez une ligne vide pour ajouter une photo.</p>
+      {{ formset.management_form }}
+      {% for e in formset.non_form_errors %}<div class="flash flash-error">{{ e }}</div>{% endfor %}
+      <div class="photo-grid">
+        {% for f in formset %}
+          <div class="photo-card">
+            {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+            {% with field=f.image %}{% include "dashboard/field.html" %}{% endwith %}
+            <div class="form-row cols-2">
+              {% with field=f.order %}{% include "dashboard/field.html" %}{% endwith %}
+              {% with field=f.is_active %}{% include "dashboard/field.html" %}{% endwith %}
+            </div>
+            {% if f.instance.pk %}{% with field=f.DELETE %}<label class="check-inline danger">{{ field }} Retirer cette photo</label>{% endwith %}{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <button class="btn btn-ghost" type="submit" name="continuer" value="1">Enregistrer et continuer</button>
+    <a class="btn btn-link" href="{% url 'dashboard:list' section.slug %}">Annuler</a>
+  </div>
+</form>
+
+{% if obj %}
+  <form class="danger-zone" method="post" action="{% url 'dashboard:delete' section.slug obj.pk %}" data-confirm="Supprimer définitivement « {{ obj }} » ? Cette action est irréversible.">
+    {% csrf_token %}
+    <div><strong>Supprimer {{ section.singular }}</strong><small>Pour le retirer du site sans le perdre, décochez plutôt « {% if section.toggle_field == 'is_published' %}publiée{% else %}affiché{% endif %} ».</small></div>
+    <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Supprimer</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Messages de contact{% endblock %}
+{% block heading %}Messages de contact{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Messages de contact</h1>
+    <p>Demandes envoyées depuis le formulaire de contact du site.</p>
+  </div>
+</div>
+<form class="toolbar" method="get">
+  <div class="chips">
+    <a class="chip{% if not state %} is-active{% endif %}" href="?">Tous</a>
+    <a class="chip{% if state == 'nouveaux' %} is-active{% endif %}" href="?etat=nouveaux">À traiter</a>
+    <a class="chip{% if state == 'traites' %} is-active{% endif %}" href="?etat=traites">Traités</a>
+  </div>
+  {% if state %}<input type="hidden" name="etat" value="{{ state }}" />{% endif %}
+  <input class="search" type="search" name="q" value="{{ query }}" placeholder="Nom, email, sujet…" />
+</form>
+<div class="panel panel-flush">
+  {% if page_obj.object_list %}
+  <table class="table">
+    <thead><tr><th>Reçu le</th><th>De</th><th>Sujet</th><th>Contact</th><th>État</th></tr></thead>
+    <tbody>
+      {% for m in page_obj %}
+        <tr class="{% if not m.handled %}is-unread{% endif %}">
+          <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+          <td><a class="row-title" href="{% url 'dashboard:message' m.pk %}">{{ m.name }}</a>{% if m.company %}<br /><small>{{ m.company }}</small>{% endif %}</td>
+          <td>{{ m.subject }}</td>
+          <td><a href="mailto:{{ m.email }}">{{ m.email }}</a>{% if m.phone %}<br /><small>{{ m.phone }}</small>{% endif %}</td>
+          <td><span class="status {% if m.handled %}status-done{% else %}status-new{% endif %}">{% if m.handled %}Traité{% else %}À traiter{% endif %}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty-state"><p>Aucun message.</p></div>{% endif %}
+</div>
+{% with qs="etat="|add:state|add:"&q="|add:query %}{% include "dashboard/pagination.html" %}{% endwith %}
+{% endblock %}

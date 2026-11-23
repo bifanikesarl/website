@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section service-details">
+  <div class="container">
+    {% for pillar in pillars %}
+      <section id="pillar-{{ pillar.key }}" class="service-pillar">
+        {% include "partials/section_title.html" with kicker=txt.services_pillar_kicker title=pillar.title body=pillar.summary center=False %}
+        {% for s in pillar.services %}
+          <article id="{{ s.slug }}" class="service-detail">
+            <div class="detail-image">
+              {% if s.gallery %}
+                <div class="detail-slider" data-slider data-delay="4000" data-detail>
+                  {% for photo in s.gallery %}
+                    <img src="{{ photo }}" alt="" data-slide{% if forloop.first %} class="is-active" loading="eager"{% else %} loading="lazy"{% endif %} />
+                  {% endfor %}
+                  {# Même trait jaune que sur le logo, rejoué à chaque photo #}
+                  <span class="detail-line" data-replay></span>
+                  <div class="detail-dots">
+                    {% for photo in s.gallery %}
+                      <button type="button" data-dot="{{ forloop.counter0 }}"{% if forloop.first %} class="active"{% endif %} aria-label="Photo {{ forloop.counter }}"></button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% else %}
+                {% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy" decoding="async" />{% endif %}
+              {% endif %}
+              <span>{{ s.number }}</span>
+            </div>
+            <div>
+              <span class="eyebrow">{{ s.title }}</span>
+              <h2>{{ s.summary }}</h2>
+              <p>{{ s.detail }}</p>
+              <ul>
+                {% for point in s.points %}<li>{% icon "check" %} {{ point }}</li>{% endfor %}
+              </ul>
+              <div class="button-row">
+                <a class="btn btn-secondary" href="{% url 'contact' %}">{{ txt.services_button }} {% icon "arrow" %}</a>
+                {% if s.photos %}
+                  {# Ouvre la page Réalisations directement sur les photos de ce service #}
+                  <a class="btn btn-ghost" href="{% url 'projects' %}?service={{ s.slug }}#realisations">{% icon "image" %} {{ txt.services_projects_button }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

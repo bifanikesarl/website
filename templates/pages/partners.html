@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section partners-directory-section">
+  <div class="container">
+    {% include "partials/section_title.html" with center=True kicker=txt.partners_kicker title=txt.partners_title body=txt.partners_body %}
+    <div class="partners-directory">
+      {% for partner in partners %}
+        <article class="partner-directory-card" style="color: {{ partner.color }}">
+          {% if partner.website %}<a href="{{ partner.website }}" target="_blank" rel="noopener">{% endif %}
+          {% if partner.logo %}<img src="{{ partner.logo }}" alt="{{ partner.name }}" loading="lazy" />{% else %}<span>{{ partner.name }}</span>{% endif %}
+          {% if partner.website %}</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="not-found">
+  <span>404</span>
+  <h1>{% if fr %}Cette page n’existe pas.{% else %}This page does not exist.{% endif %}</h1>
+  <p>{% if fr %}Le contenu recherché a peut-être été déplacé.{% else %}The content you are looking for may have moved.{% endif %}</p>
+  <a class="btn btn-primary" href="{% url 'home' %}">{% if fr %}Retour à l’accueil{% else %}Back to home{% endif %}</a>
+</div>
+{% endblock %}

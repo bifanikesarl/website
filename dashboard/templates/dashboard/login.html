@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Connexion · Gestion BIFANIKE</title>
+    <link rel="icon" type="image/png" href="{% static 'favicon-32.png' %}" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="{% static 'dashboard/dashboard.css' %}" />
+  </head>
+  <body class="login-page">
+    <form class="login-card" method="post">
+      {% csrf_token %}
+      <img src="{% static 'img/bifanike-logo.webp' %}" alt="BIFANIKE SARL" />
+      <h1>Gestion du site</h1>
+      <p>Connectez-vous pour modifier le contenu, publier les offres et suivre les candidatures.</p>
+      {% if form.non_field_errors %}<div class="flash flash-error">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+      <label class="field"><span>Identifiant</span><input type="text" name="username" autocomplete="username" required autofocus value="{{ form.username.value|default_if_none:'' }}" /></label>
+      <label class="field"><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required /></label>
+      <input type="hidden" name="next" value="{{ next }}" />
+      <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+      <a class="login-back" href="/">← Retour au site</a>
+    </form>
+  </body>
+</html>

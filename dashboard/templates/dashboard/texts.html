@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Textes des pages{% endblock %}
+{% block heading %}Textes des pages{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Textes des pages</h1>
+    <p>Titres, paragraphes et boutons du site, en français et en anglais. Si la version anglaise est vide, le texte français s'affiche.</p>
+  </div>
+</div>
+<div class="chips chips-wrap">
+  {% for g in groups %}<a class="chip{% if g == current %} is-active{% endif %}" href="?page={{ g|urlencode }}">{{ g }}</a>{% endfor %}
+</div>
+<form method="post" class="edit-form">
+  {% csrf_token %}
+  <section class="panel">
+    <header class="panel-head"><h2>{{ current }}</h2></header>
+    {% for t in texts %}
+      <div class="text-row">
+        <div class="text-label"><strong>{{ t.label }}</strong><code>{{ t.key }}</code></div>
+        <div class="form-row cols-2">
+          <div class="form-field">
+            <label for="fr-{{ t.pk }}">Français</label>
+            {% if t.multiline %}<textarea id="fr-{{ t.pk }}" name="fr-{{ t.pk }}" rows="3">{{ t.fr }}</textarea>{% else %}<input id="fr-{{ t.pk }}" type="text" name="fr-{{ t.pk }}" value="{{ t.fr }}" />{% endif %}
+          </div>
+          <div class="form-field">
+            <label for="en-{{ t.pk }}">Anglais</label>
+            {% if t.multiline %}<textarea id="en-{{ t.pk }}" name="en-{{ t.pk }}" rows="3">{{ t.en }}</textarea>{% else %}<input id="en-{{ t.pk }}" type="text" name="en-{{ t.pk }}" value="{{ t.en }}" />{% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}<p class="muted">Aucun texte dans cette section.</p>{% endfor %}
+  </section>
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer les textes « {{ current }} »</button></div>
+</form>
+{% endblock %}

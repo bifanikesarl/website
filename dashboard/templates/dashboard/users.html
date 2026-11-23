@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}Utilisateurs{% endblock %}
+{% block heading %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Utilisateurs</h1>
+    <p>Comptes qui peuvent se connecter à l'espace de gestion. Les administrateurs principaux gèrent les administrateurs et les éditeurs ; les administrateurs gèrent les éditeurs. Un cadenas signale un compte que vous ne pouvez pas modifier.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'dashboard:user_add' %}">{% icon "plus" 16 %} Nouveau compte</a>
+</div>
+<div class="panel panel-flush">
+  <table class="table">
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>Email</th><th>Rôle</th><th>État</th><th>Dernière connexion</th></tr></thead>
+    <tbody>
+      {% for row in rows %}{% with u=row.account %}
+        <tr class="{% if not u.is_active %}is-hidden-row{% endif %}">
+          <td>{% if row.editable %}<a class="row-title" href="{% url 'dashboard:user_edit' u.pk %}">{{ u.username }}</a>{% else %}<span class="row-title" title="Vous ne pouvez pas modifier ce compte">{% icon "lock" 14 %} {{ u.username }}</span>{% endif %}</td>
+          <td>{{ u.get_full_name|default:"—" }}</td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td>{{ row.role }}</td>
+          <td>{% if u.is_active %}Actif{% else %}Désactivé{% endif %}</td>
+          <td>{{ u.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+        </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

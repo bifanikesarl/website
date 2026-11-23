@@ -1,0 +1,43 @@
+{% extends "dashboard/base.html" %}
+{% load site_tags %}
+{% block title %}{{ message.subject }}{% endblock %}
+{% block heading %}<a href="{% url 'dashboard:messages' %}">Messages</a> / {{ message.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ message.subject }}</h1>
+    <p>Reçu le {{ message.created_at|date:"d/m/Y à H:i" }}.</p>
+  </div>
+  <a class="btn btn-primary" href="mailto:{{ message.email }}?subject=Re: {{ message.subject|urlencode }}">{% icon "mail" 16 %} Répondre par email</a>
+</div>
+<div class="grid-2">
+  <section class="panel">
+    <header class="panel-head"><h2>Message</h2></header>
+    <div class="message-body">{{ message.message|linebreaks }}</div>
+  </section>
+  <section class="panel">
+    <header class="panel-head"><h2>Expéditeur</h2></header>
+    <dl class="facts">
+      <div><dt>Nom</dt><dd>{{ message.name }}</dd></div>
+      <div><dt>Entreprise</dt><dd>{{ message.company|default:"—" }}</dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:{{ message.email }}">{{ message.email }}</a></dd></div>
+      <div><dt>Téléphone</dt><dd>{% if message.phone %}<a href="tel:{{ message.phone }}">{{ message.phone }}</a>{% else %}—{% endif %}</dd></div>
+    </dl>
+    <form method="post" class="status-form">
+      {% csrf_token %}
+      {% if message.handled %}
+        <input type="hidden" name="handled" value="0" /><span class="status status-done">Traité</span>
+        <button class="btn btn-ghost" type="submit">Remettre à traiter</button>
+      {% else %}
+        <input type="hidden" name="handled" value="1" /><span class="status status-new">À traiter</span>
+        <button class="btn btn-primary" type="submit">Marquer comme traité</button>
+      {% endif %}
+    </form>
+  </section>
+</div>
+<form class="danger-zone" method="post" action="{% url 'dashboard:message_delete' message.pk %}" data-confirm="Supprimer ce message ? Cette action est irréversible.">
+  {% csrf_token %}
+  <div><strong>Supprimer le message</strong><small>Il sera effacé définitivement.</small></div>
+  <button class="btn btn-danger" type="submit">{% icon "trash" 16 %} Supprimer</button>
+</form>
+{% endblock %}

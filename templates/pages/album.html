@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section album-page" data-album data-title="{{ project.category }}">
+  <div class="container">
+    <div class="album-bar">
+      <a class="album-back" href="{% url 'projects' %}">{% icon "arrow" 16 %} {% if fr %}Toutes les réalisations{% else %}All projects{% endif %}</a>
+      <span class="album-total">{% icon "image" 15 %} {{ project.count }} photo{{ project.count|pluralize }}</span>
+    </div>
+    {% include "partials/album_gallery.html" %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

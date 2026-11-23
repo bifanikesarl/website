@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section">
+  <div class="container content-grid">
+    {% include "partials/section_title.html" with kicker=txt.about_intro_kicker title=txt.about_intro_title body=txt.about_intro_body center=False %}
+    <div class="statement">
+      <span>01</span>
+      <h3>{{ txt.about_mission_title }}</h3>
+      <p>{{ txt.about_mission_body }}</p>
+    </div>
+    <div class="statement">
+      <span>02</span>
+      <h3>{{ txt.about_vision_title }}</h3>
+      <p>{{ txt.about_vision_body }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section founder-section">
+  <div class="container founder-grid">
+    {% if founder_image %}<img src="{{ founder_image }}" alt="{{ txt.about_founder_name }}, {{ txt.about_founder_role }}" loading="lazy" />{% endif %}
+    <div>
+      <span class="eyebrow">{{ txt.about_founder_role }}</span>
+      <h2>{{ txt.about_founder_name }}</h2>
+      <p>{{ txt.about_founder_bio }}</p>
+    </div>
+  </div>
+</section>
+
+{% if officers %}
+<section class="section officers-section">
+  <div class="container">
+    {% include "partials/section_title.html" with center=True kicker=txt.about_officers_kicker title=txt.about_officers_title body="" %}
+    <div class="officers-grid">
+      {% for o in officers %}
+        <figure class="officer-card">
+          {% if o.image %}<img src="{{ o.image }}" alt="{% if o.name %}{{ o.name }}, {% endif %}{{ o.role }} — {{ company.name }}" loading="lazy" style="object-position: {{ o.position }}" />{% endif %}
+          <figcaption>{% if o.name %}{{ o.name }}<br /><small>{{ o.role }}</small>{% else %}{{ o.role }}{% endif %}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if about_values %}
+<section class="section">
+  <div class="container">
+    {% include "partials/section_title.html" with center=True kicker=txt.about_values_kicker title=txt.about_values_title body="" %}
+    <div class="values-grid">
+      {% for v in about_values %}
+        <div class="value">
+          <span class="icon-box">{% icon v.icon 26 %}</span>
+          <h3>{{ v.title }}</h3>
+          <p>{{ v.body }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if pillars %}
+<section class="section sectors">
+  <div class="container">
+    {% include "partials/section_title.html" with center=True kicker=txt.about_sectors_kicker title=txt.about_sectors_title body="" %}
+    <div class="sector-list">
+      {% for pillar in pillars %}
+        <div>
+          <span>{{ pillar.number }}</span>
+          <h3>{{ pillar.title }}</h3>
+          <p>{{ pillar.summary }}</p>
+          <small>{{ pillar.service_list }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section job-detail-section">
+  <div class="container job-detail-grid">
+    <article class="job-description">
+      <a class="album-back" href="{% url 'jobs' %}">{% icon "arrow" 16 %} {% if fr %}Toutes les offres{% else %}All openings{% endif %}</a>
+      <dl class="job-facts">
+        <div><dt>{% if fr %}Contrat{% else %}Contract{% endif %}</dt><dd>{{ offer.contract }}</dd></div>
+        <div><dt>{% if fr %}Lieu{% else %}Location{% endif %}</dt><dd>{{ offer.location }}</dd></div>
+        {% if offer.published_at %}<div><dt>{% if fr %}Publiée le{% else %}Published{% endif %}</dt><dd>{{ offer.published_at|date:"d/m/Y" }}</dd></div>{% endif %}
+        {% if offer.closing_date %}<div><dt>{% if fr %}Date limite{% else %}Deadline{% endif %}</dt><dd>{{ offer.closing_date|date:"d/m/Y" }}</dd></div>{% endif %}
+      </dl>
+      <h2>{% if fr %}Description du poste{% else %}Job description{% endif %}</h2>
+      <div class="job-text">{{ offer.description|linebreaks }}</div>
+    </article>
+
+    <div id="postuler" class="job-apply-box">
+      {% if offer.is_open %}
+        <form class="contact-form" method="post" enctype="multipart/form-data" data-contact-form>
+          {% csrf_token %}
+          <span class="eyebrow">{% if fr %}Postuler{% else %}Apply{% endif %}</span>
+          <h3 class="job-form-title">{{ offer.title }}</h3>
+          <label class="field">
+            <span>{% if fr %}Nom complet{% else %}Full name{% endif %} *</span>
+            <input type="text" name="full_name" autocomplete="name" required maxlength="150" value="{{ form.full_name.value|default_if_none:'' }}" />
+          </label>
+          <div class="form-row">
+            <label class="field">
+              <span>Email *</span>
+              <input type="email" name="email" autocomplete="email" required value="{{ form.email.value|default_if_none:'' }}" />
+            </label>
+            <label class="field">
+              <span>{% if fr %}Téléphone{% else %}Phone{% endif %} *</span>
+              <input type="tel" name="phone" autocomplete="tel" required maxlength="40" value="{{ form.phone.value|default_if_none:'' }}" />
+            </label>
+          </div>
+          <label class="field file-field">
+            <span>CV * <small>(PDF, DOC, DOCX — 5 Mo max.)</small></span>
+            <input type="file" name="cv" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-max-size="5242880" />
+          </label>
+          {% if form.cv.errors %}<div class="form-error">{{ form.cv.errors|join:" " }}</div>{% endif %}
+          <label class="field file-field">
+            <span>{% if fr %}Lettre de motivation{% else %}Cover letter{% endif %} * <small>(PDF, DOC, DOCX — 5 Mo max.)</small></span>
+            <input type="file" name="cover_letter" required accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-max-size="5242880" />
+          </label>
+          {% if form.cover_letter.errors %}<div class="form-error">{{ form.cover_letter.errors|join:" " }}</div>{% endif %}
+          <label class="field">
+            <span>{% if fr %}Message (facultatif){% else %}Message (optional){% endif %}</span>
+            <textarea name="message" rows="4">{{ form.message.value|default_if_none:'' }}</textarea>
+          </label>
+          <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label class="checkbox">
+            <input type="checkbox" name="consent" required />
+            <span>{% if fr %}J’accepte le traitement de mes données et de mes documents pour cette candidature{% else %}I consent to the processing of my data and documents for this application{% endif %} (<a href="{% url 'privacy' %}">{% if fr %}politique de confidentialité{% else %}privacy policy{% endif %}</a>).</span>
+          </label>
+          <div aria-live="polite">
+            {% for message in messages %}
+              <div class="{% if message.tags == 'error' %}form-error{% else %}form-success{% endif %}">{% if message.tags != 'error' %}{% icon "check" %} {% endif %}{{ message }}</div>
+            {% endfor %}
+            {% if form.errors and not form.cv.errors and not form.cover_letter.errors %}
+              <div class="form-error">{% if fr %}Merci de vérifier les champs du formulaire.{% else %}Please check the form fields.{% endif %}</div>
+            {% endif %}
+          </div>
+          <button class="btn btn-primary" type="submit" data-label-sending="{% if fr %}Envoi...{% else %}Sending...{% endif %}">
+            <span data-submit-label>{% if fr %}Envoyer ma candidature{% else %}Send my application{% endif %}</span> {% icon "arrow" %}
+          </button>
+        </form>
+      {% else %}
+        <div class="contact-form job-closed">
+          {% for message in messages %}<div class="form-error">{{ message }}</div>{% endfor %}
+          <h3>{% if fr %}Candidatures clôturées{% else %}Applications closed{% endif %}</h3>
+          <p>{% if fr %}La date limite de cette offre est dépassée : il n’est plus possible d’y postuler.{% else %}The deadline for this opening has passed: applications are no longer accepted.{% endif %}</p>
+          <a class="btn btn-secondary" href="{% url 'jobs' %}">{% if fr %}Voir les offres ouvertes{% else %}See open positions{% endif %} {% icon "arrow" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

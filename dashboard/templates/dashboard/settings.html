@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Réglages du site{% endblock %}
+{% block heading %}Réglages du site{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Réglages du site</h1>
+    <p>Coordonnées affichées partout sur le site (en-tête, pied de page, contact), logo et images des en-têtes de page. Une image d'en-tête laissée vide reprend la photo d'équipe.</p>
+  </div>
+</div>
+<form method="post" enctype="multipart/form-data" class="edit-form">
+  {% csrf_token %}
+  {% for title, fields in groups %}
+    <section class="panel">
+      <header class="panel-head"><h2>{{ title }}</h2></header>
+      <div class="form-grid{% if forloop.counter > 2 %} images{% endif %}">
+        {% for field in fields %}{% include "dashboard/field.html" %}{% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer les réglages</button></div>
+</form>
+{% endblock %}

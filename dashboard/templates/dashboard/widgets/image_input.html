@@ -1,0 +1,18 @@
+<div class="image-input">
+  <div class="image-preview{% if not widget.is_initial %} is-empty{% endif %}" data-preview>
+    {% if widget.is_initial %}<img src="{{ widget.value.url }}" alt="" />{% else %}<span>Aucune image</span>{% endif %}
+  </div>
+  <div class="image-actions">
+    <label class="btn-file">
+      <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %} data-image-input />
+      <span>{% if widget.is_initial %}Remplacer l'image{% else %}Choisir une image{% endif %}</span>
+    </label>
+    {% if widget.is_initial and not widget.required %}
+      <label class="check-inline">
+        <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %} />
+        Supprimer l'image
+      </label>
+    {% endif %}
+    <small class="file-name" data-file-name>{% if widget.is_initial %}{{ widget.value.name|cut:"site/"|cut:"slides/"|cut:"services/"|cut:"partenaires/"|cut:"equipe/"|cut:"poles/" }}{% endif %}</small>
+  </div>
+</div>

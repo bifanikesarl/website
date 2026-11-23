@@ -1,0 +1,38 @@
+{% load site_tags %}{# Grille de photos d'un service + visionneuse plein écran (ouverte par site.js). Attend « project ». #}
+<div class="album-grid">
+  {% for photo in project.photos %}
+    <button type="button" class="album-tile" data-open="{{ forloop.counter0 }}" data-src="{{ photo }}" aria-label="{{ project.category }} — photo {{ forloop.counter }}">
+      <img src="{{ photo }}" alt="" loading="{% if forloop.counter0 < 6 %}eager{% else %}lazy{% endif %}" />
+      <span>{% icon "search" 18 %}</span>
+    </button>
+  {% endfor %}
+</div>
+
+<div class="album" role="dialog" aria-modal="true" aria-label="{{ project.category }}" data-viewer hidden>
+  <div class="album-box">
+    <header class="album-head">
+      <div>
+        <small data-viewer-count>1 / {{ project.count }}</small>
+        <h3>{{ project.category }}</h3>
+      </div>
+      <button type="button" data-viewer-close aria-label="{% if fr %}Fermer{% else %}Close{% endif %}">{% icon "close" %}</button>
+    </header>
+    <div class="album-stage">
+      <img data-viewer-img src="{{ project.photos.0 }}" alt="" />
+      <span class="detail-line" data-replay></span>
+      {% if project.count > 1 %}
+        <button type="button" class="album-nav prev" data-viewer-prev aria-label="{% if fr %}Photo précédente{% else %}Previous photo{% endif %}">{% icon "arrow" %}</button>
+        <button type="button" class="album-nav next" data-viewer-next aria-label="{% if fr %}Photo suivante{% else %}Next photo{% endif %}">{% icon "arrow" %}</button>
+      {% endif %}
+    </div>
+    {% if project.count > 1 %}
+      <div class="album-thumbs">
+        {% for photo in project.photos %}
+          <button type="button" data-thumb="{{ forloop.counter0 }}" aria-label="Photo {{ forloop.counter }}">
+            <img src="{{ photo }}" alt="" loading="lazy" decoding="async" />
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

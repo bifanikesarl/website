@@ -1,0 +1,10 @@
+{% load site_tags %}<section class="cta">
+  <div class="container cta-inner">
+    <div>
+      <span class="eyebrow light">{{ txt.cta_kicker }}</span>
+      <h2>{{ txt.cta_title }}</h2>
+      <p>{{ txt.cta_body }}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'contact' %}">{{ txt.cta_button }} {% icon "arrow" %}</a>
+  </div>
+</section>

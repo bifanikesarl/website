@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load site_tags %}
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section jobs-section">
+  <div class="container">
+    {% include "partials/section_title.html" with kicker=txt.jobs_kicker title=txt.jobs_title body=txt.jobs_body center=False %}
+
+    {% if offers %}
+      <div class="job-list">
+        {% for offer in offers %}
+          <a class="job-card" href="{{ offer.url }}">
+            <div class="job-card-main">
+              <div class="job-tags">
+                <span>{{ offer.contract }}</span>
+                <span>{{ offer.location }}</span>
+              </div>
+              <h3>{{ offer.title }}</h3>
+              <p>{{ offer.summary }}</p>
+            </div>
+            <div class="job-card-side">
+              {% if offer.closing_date %}
+                <small>{% if fr %}Date limite{% else %}Deadline{% endif %}</small>
+                <strong>{{ offer.closing_date|date:"d/m/Y" }}</strong>
+              {% endif %}
+              <span class="job-apply">{% if fr %}Voir et postuler{% else %}View and apply{% endif %} {% icon "arrow" 17 %}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        {% icon "search" 32 %}
+        <h3>{{ txt.jobs_empty_title }}</h3>
+        <p>{{ txt.jobs_empty_body }}</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}
