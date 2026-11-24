@@ -45,7 +45,7 @@
         <button type="button" class="dash-menu" data-sidebar-toggle aria-controls="dash-sidebar" aria-expanded="false" aria-label="Menu">{% icon "menu" 22 %}</button>
         <div class="dash-topbar-title">{% block heading %}{% endblock %}</div>
         <div class="dash-topbar-actions">
-          <a class="dash-link" href="/" target="_blank" rel="noopener">{% icon "external" 16 %} Voir le site</a>
+          <a class="dash-link" href="{{ public_site_url|default:'/' }}" target="_blank" rel="noopener">{% icon "external" 16 %} Voir le site</a>
           <details class="dash-account">
             <summary>{% icon "user" 16 %} {{ user.get_full_name|default:user.username }}</summary>
             <div>

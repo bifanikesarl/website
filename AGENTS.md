@@ -18,10 +18,11 @@ python manage.py runserver 8000
 
 - `bifanike/settings.py` - Réglages ; valeurs de production dans les variables d'environnement (voir `.env.example`)
 - `bifanike/urls.py` - `/gestion/` (espace de gestion) + site public ; sert `media/` en développement
+- `website/middleware.py` - Mode maintenance ; `AdminHostMiddleware` : si `DJANGO_ADMIN_HOST` est défini (production : `espace-bfn7.bifanikesarl.com`), la gestion ne répond que sur ce sous-domaine (404 sur le site public, `noindex` partout)
 - `website/models.py` - Modèles : contenu éditable (`SiteSettings`, `PageText`, `HeroSlide`, `ServicePillar`, `Service`, `ServicePhoto`, `Officer`, `Partner`, `ValueItem`, `LegalSection`), recrutement (`JobOffer`, `JobApplication`) et `ContactMessage`
 - `website/texts.py` - Liste des textes éditables (clé, page, description, FR, EN). Les gabarits les affichent avec `{{ txt.<clé> }}`. Ajouter un texte = ajouter une ligne ici (il apparaît automatiquement dans la gestion).
 - `website/i18n.py` - Langue (cookie `bifanike-lang`) et lecture du contenu en base, déjà traduit
-- `website/views.py` / `urls.py` - Pages publiques (adresses en français : `/a-propos`, `/services`, `/partenaires`, `/realisations` (avec `?service=<slug>` : photos d'un seul service, lien « Voir les réalisations » de la page Services), `/realisations/<slug>`, `/offres-emploi/<slug>`, `/contact`, `/confidentialite`)
+- `website/views.py` / `urls.py` - Pages publiques (adresses en français : `/a-propos`, `/services`, `/partenaires`, `/realisations` (avec `?service=<slug>` : photos d'un seul service, lien « Voir les réalisations » de la page Services), `/realisations/<slug>`, `/offres-emploi/<slug>`, `/contact`, `/confidentialite`, `/sitemap.xml`, `/robots.txt`)
 - `website/content.py` - Contenu d'origine, utilisé seulement par `seed_site`
 - `website/management/commands/seed_site.py` - Import du contenu initial
 - `dashboard/` - Espace de gestion :

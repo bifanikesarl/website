@@ -155,4 +155,50 @@ class ProjectsByServiceTests(TestCase):
     def test_services_page_links_to_service_projects(self):
         html = self.client.get(reverse("services")).content.decode()
         self.assertIn(reverse("projects") + "?service=soudure#realisations", html)
-        self.assertNotIn("?service=sans-photo", html)
+        # Pas de bouton « Voir les réalisations » pour un service sans photo
+        # (le filtre de la page Services, /services?service=sans-photo, reste normal).
+        self.assertNotIn(reverse("projects") + "?service=sans-photo", html)
+
+
+ADMIN = "espace.example.com"
+
+
+@override_settings(ADMIN_HOST=ADMIN, ALLOWED_HOSTS=["site.example.com", ADMIN], SITE_URL="https://site.example.com")
+class AdminHostTests(TestCase):
+    """La gestion ne répond que sur son sous-domaine, invisible pour les moteurs de recherche."""
+
+    def test_gestion_is_404_on_public_site(self):
+        for path in ("/gestion/", "/gestion/connexion/", "/gestion"):
+            self.assertEqual(self.client.get(path, HTTP_HOST="site.example.com").status_code, 404, path)
+
+    def test_public_site_still_works(self):
+        self.assertEqual(self.client.get("/", HTTP_HOST="site.example.com").status_code, 200)
+
+    def test_admin_host_serves_only_gestion(self):
+        r = self.client.get("/gestion/connexion/", HTTP_HOST=ADMIN)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("noindex", r["X-Robots-Tag"])
+        self.assertContains(r, 'href="https://site.example.com/"')  # « Retour au site »
+        r = self.client.get("/", HTTP_HOST=ADMIN)
+        self.assertEqual((r.status_code, r["Location"]), (302, "/gestion/"))
+        for path in ("/services", "/sitemap.xml", "/contact"):
+            self.assertEqual(self.client.get(path, HTTP_HOST=ADMIN).status_code, 404, path)
+
+    def test_robots(self):
+        public = self.client.get("/robots.txt", HTTP_HOST="site.example.com").content.decode()
+        self.assertNotIn("gestion", public)
+        self.assertIn("Sitemap: https://site.example.com/sitemap.xml", public)
+        admin = self.client.get("/robots.txt", HTTP_HOST=ADMIN).content.decode()
+        self.assertIn("Disallow: /", admin)
+
+
+@override_settings(SITE_URL="https://site.example.com")
+class SitemapTests(TestCase):
+    def test_sitemap_lists_public_pages_only(self):
+        r = self.client.get("/sitemap.xml")
+        self.assertEqual(r.status_code, 200)
+        body = r.content.decode()
+        self.assertIn("<loc>https://site.example.com/</loc>", body)
+        self.assertIn("<loc>https://site.example.com/services</loc>", body)
+        self.assertIn("<priority>1.0</priority>", body)
+        self.assertNotIn("gestion", body)

@@ -2,6 +2,7 @@
 
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth import views as auth_views
@@ -264,6 +265,8 @@ def object_form(request, slug, pk=None):
         view_url = obj.get_absolute_url()
     elif obj is not None and slug == "services":
         view_url = f"{reverse('services')}#{obj.slug}"
+    if view_url:
+        view_url = f"{settings.SITE_URL}{view_url}"  # site public (la gestion peut être sur un autre domaine)
     return page(request, "form.html", {
         "section": section,
         "obj": obj,

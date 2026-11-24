@@ -123,6 +123,27 @@ systemctl enable --now certbot-renew.timer
 
 Le certificat se renouvelle alors tout seul. Après avoir vérifié que `https://bifanikesarl.com` fonctionne, mettez `DJANGO_HSTS_SECONDS=31536000` dans `/etc/bifanike.env` puis `systemctl restart bifanike`.
 
+## 6 bis. Sous-domaine de la gestion (invisible pour les moteurs de recherche)
+
+La gestion est servie sur `espace-bfn7.bifanikesarl.com` ; `bifanikesarl.com/gestion/` répond 404.
+
+1. Namecheap → Advanced DNS : **A Record** `espace-bfn7` → `153.79.251.116`.
+2. Sur le serveur :
+
+```bash
+sed "s/ADMIN_HOST/espace-bfn7.bifanikesarl.com/" /srv/bifanike/app/deploy/nginx-bifanike-admin.conf > /etc/nginx/conf.d/bifanike-admin.conf
+nginx -t && systemctl reload nginx
+certbot --nginx -d espace-bfn7.bifanikesarl.com --redirect -m bifanikes@gmail.com --agree-tos
+```
+
+3. Dans `/etc/bifanike.env` : `DJANGO_ADMIN_HOST=espace-bfn7.bifanikesarl.com`, et ajouter ce nom à
+   `DJANGO_ALLOWED_HOSTS` et `https://espace-bfn7.bifanikesarl.com` à `DJANGO_CSRF_TRUSTED_ORIGINS`,
+   puis `systemctl restart bifanike`.
+
+Le sous-domaine n'est lié nulle part, répond `X-Robots-Tag: noindex` et son `robots.txt` interdit tout.
+Comme tout certificat HTTPS, son nom figure dans les journaux publics de certificats (crt.sh) :
+la sécurité repose sur les mots de passe des comptes, pas sur le secret du nom.
+
 ## 7. Recevoir les demandes par email
 
 Remplissez la partie « Courriel » de `/etc/bifanike.env` (serveur SMTP de votre messagerie, par ex. Namecheap Private Email : `mail.privateemail.com`, port 587), puis `systemctl restart bifanike`. Sans cela, les demandes et candidatures restent consultables dans `/gestion/`.

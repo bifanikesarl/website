@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.utils.html import escape
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.http import Http404, HttpResponse, HttpResponseRedirect
@@ -311,7 +312,9 @@ def set_language(request, lang):
 
 @require_GET
 def robots_txt(request):
-    lines = ["User-agent: *", "Allow: /", "Disallow: /gestion/"]
+    lines = ["User-agent: *", "Allow: /"]
+    if not settings.ADMIN_HOST:  # sans sous-domaine de gestion, la gestion est sous /gestion/
+        lines.append("Disallow: /gestion/")
     if settings.SITE_URL:
         lines += ["", f"Sitemap: {settings.SITE_URL}/sitemap.xml"]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
@@ -319,17 +322,30 @@ def robots_txt(request):
 
 @require_GET
 def sitemap_xml(request):
+    """Plan du site pour les moteurs de recherche : pages publiques, albums de réalisations
+    et offres d'emploi ouvertes (jamais la gestion)."""
     base = settings.SITE_URL or request.build_absolute_uri("/").rstrip("/")
-    routes = [reverse(n) for n in ("home", "about", "services", "partners", "projects", "jobs", "contact", "privacy")]
-    routes += [reverse("album", args=[sv.slug]) for sv in Service.objects.filter(is_active=True)]
-    routes += [o.get_absolute_url() for o in JobOffer.open_offers()]
-    urls = "\n".join(f"  <url><loc>{base}{r}</loc></url>" for r in routes)
+    # (adresse, fréquence de mise à jour, priorité, date de modification)
+    entries = [(reverse("home"), "weekly", "1.0", None)]
+    entries += [(reverse(n), "monthly", "0.8", None) for n in ("services", "about", "projects", "contact")]
+    entries += [(reverse(n), "weekly" if n == "jobs" else "monthly", "0.6", None) for n in ("partners", "jobs")]
+    entries += [(reverse("album", args=[sv.slug]), "monthly", "0.6", None)
+                for sv in Service.objects.filter(is_active=True)]
+    entries += [(o.get_absolute_url(), "weekly", "0.5", o.created_at.date()) for o in JobOffer.open_offers()]
+    entries.append((reverse("privacy"), "yearly", "0.2", None))
+
+    def url_xml(loc, freq, prio, lastmod):
+        mod = f"<lastmod>{lastmod.isoformat()}</lastmod>" if lastmod else ""
+        return (f"  <url><loc>{escape(base + loc)}</loc>{mod}"
+                f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>")
+
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{urls}\n</urlset>\n"
+        + "\n".join(url_xml(*e) for e in entries)
+        + "\n</urlset>\n"
     )
-    return HttpResponse(xml, content_type="application/xml")
+    return HttpResponse(xml, content_type="application/xml; charset=utf-8")
 
 
 def favicon(request):
@@ -337,4 +353,5 @@ def favicon(request):
 
 
 def page_not_found(request, exception=None):
+    request.public_page = True  # page du site public, même pour une adresse /gestion/…
     return render(request, "404.html", {"page_title": "404"}, status=404)

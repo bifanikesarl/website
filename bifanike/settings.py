@@ -38,6 +38,11 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 # Sert au sitemap.xml, au robots.txt et aux URL absolues de partage.
 SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
 
+# Sous-domaine réservé à l'espace de gestion (ex. espace-bfn7.bifanike.com).
+# S'il est défini, /gestion/ ne répond que sur ce nom (404 sur le site public),
+# et ce nom ne sert que la gestion, avec « noindex » pour les moteurs de recherche.
+ADMIN_HOST = os.environ.get("DJANGO_ADMIN_HOST", "").strip().lower()
+
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -54,6 +59,7 @@ FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "website.middleware.AdminHostMiddleware",  # gestion uniquement sur ADMIN_HOST
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

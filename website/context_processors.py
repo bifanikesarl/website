@@ -64,8 +64,8 @@ def _organization_json(s):
 
 def site(request):
     # L'espace de gestion a son propre gabarit : inutile de charger le contenu public
-    if request.path.startswith("/gestion"):
-        return {}
+    if request.path.startswith("/gestion") and not getattr(request, "public_page", False):
+        return {"public_site_url": f"{settings.SITE_URL}/"}
     lang = get_lang(request)
     fr = lang == "fr"
     s = site_settings()
