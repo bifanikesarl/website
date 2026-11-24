@@ -83,8 +83,21 @@ def about(request):
 
 
 def services(request):
+    """Services : tous les pôles, ou un seul service (?service=<slug>), comme sur Réalisations."""
     lang = get_lang(request)
     s = i18n.site_settings()
+    pillars = i18n.localized_pillars(lang)
+    # Un bouton par service, dans l'ordre de la page
+    service_buttons = [{"slug": sv["slug"], "title": sv["title"]} for p in pillars for sv in p["services"]]
+    wanted = request.GET.get("service", "")
+    selected = None
+    for p in pillars:
+        match = next((sv for sv in p["services"] if sv["slug"] == wanted), None)
+        if match:
+            # Seul ce service (et le titre de son pôle) s'affiche ; inconnu ou masqué : page complète
+            selected = match
+            pillars = [{**p, "services": [match]}]
+            break
     photos = [sl["image"] for sl in i18n.slides("services", lang)]
     hero = _hero(
         "services", lang,
@@ -94,7 +107,13 @@ def services(request):
     return render(
         request,
         "pages/services.html",
-        {"page_title": _title("services", lang, s), "hero": hero, "pillars": i18n.localized_pillars(lang)},
+        {
+            "page_title": _title("services", lang, s),
+            "hero": hero,
+            "pillars": pillars,
+            "service_buttons": service_buttons,
+            "selected": selected,
+        },
     )
 
 

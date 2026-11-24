@@ -33,6 +33,7 @@ python manage.py runserver 8000
 - `static/js/site.js` - Interactions du site public
 - `media/` - Images envoyées depuis la gestion (publiques) ; `private_media/` - CV et lettres (jamais servis publiquement)
 - Tests : `python manage.py test`
+- `deploy/` - Mise en production (Gunicorn + Nginx + PostgreSQL) : `install.sh`, `update.sh`, fichiers systemd et Nginx. Mode d'emploi : `DEPLOIEMENT.md`
 
 ## Règles
 

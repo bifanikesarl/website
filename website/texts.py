@@ -69,6 +69,7 @@ DEFAULT_TEXTS = [
     ("services_hero_body", "Services", "En-tête — texte", "Des mines à la maintenance d’usine, un personnel qualifié et formé à la sécurité du travail à chaque étape.", "From mining to plant maintenance, qualified staff trained in workplace safety at every step."),
     ("services_pillar_kicker", "Services", "Surtitre des pôles", "Pôle d’activité", "Service pillar"),
     ("services_button", "Services", "Bouton sous chaque service", "Discuter de ce service", "Discuss this service"),
+    ("services_filter_all", "Services", "Filtre — bouton « tous »", "Tous les services", "All services"),
     ("services_projects_button", "Services", "Bouton « réalisations » sous chaque service", "Voir les réalisations", "View our work"),
     # --- Réalisations ---
     ("projects_hero_kicker", "Réalisations", "En-tête — surtitre", "Réalisations", "Portfolio"),

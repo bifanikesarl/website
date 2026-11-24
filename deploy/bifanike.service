@@ -1,0 +1,25 @@
+# Service systemd : le site Django lancé par Gunicorn.
+# Installé par deploy/install.sh dans /etc/systemd/system/bifanike.service
+[Unit]
+Description=BIFANIKE SARL - site Django (Gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=bifanike
+Group=nginx
+WorkingDirectory=/srv/bifanike/app
+EnvironmentFile=/etc/bifanike.env
+UMask=0002
+ExecStart=/srv/bifanike/venv/bin/gunicorn bifanike.wsgi:application \
+    --bind 127.0.0.1:8001 \
+    --workers 2 \
+    --timeout 60 \
+    --access-logfile - \
+    --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

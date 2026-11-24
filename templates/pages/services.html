@@ -3,8 +3,17 @@
 {% block content %}
 {% include "partials/page_hero.html" %}
 
-<section class="section service-details">
+<section id="nos-services" class="section service-details service-browser">
   <div class="container">
+    {% if service_buttons %}
+      {# Un bouton par service : un clic n'affiche que ce service (adresse partageable ?service=…) #}
+      <nav class="filter-bar" aria-label="{{ txt.services_hero_kicker }}">
+        <a href="{% url 'services' %}#nos-services"{% if not selected %} class="active" aria-current="page"{% endif %}>{{ txt.services_filter_all }}</a>
+        {% for b in service_buttons %}
+          <a href="{% url 'services' %}?service={{ b.slug }}#nos-services"{% if selected.slug == b.slug %} class="active" aria-current="page"{% endif %}>{{ b.title }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
     {% for pillar in pillars %}
       <section id="pillar-{{ pillar.key }}" class="service-pillar">
         {% include "partials/section_title.html" with kicker=txt.services_pillar_kicker title=pillar.title body=pillar.summary center=False %}

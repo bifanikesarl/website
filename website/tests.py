@@ -136,6 +136,22 @@ class ProjectsByServiceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("project-card", response.content.decode())
 
+    def test_services_page_shows_one_button_per_service(self):
+        html = self.client.get(reverse("services")).content.decode()
+        for slug in ("soudure", "transport", "sans-photo"):
+            self.assertIn(reverse("services") + f"?service={slug}#nos-services", html)
+        self.assertIn('id="transport"', html)
+
+    def test_selected_service_shows_only_that_service(self):
+        html = self.client.get(reverse("services"), {"service": "soudure"}).content.decode()
+        self.assertIn('id="soudure"', html)
+        self.assertNotIn('id="transport"', html)
+
+    def test_unknown_service_shows_all_services(self):
+        html = self.client.get(reverse("services"), {"service": "inconnu"}).content.decode()
+        self.assertIn('id="soudure"', html)
+        self.assertIn('id="transport"', html)
+
     def test_services_page_links_to_service_projects(self):
         html = self.client.get(reverse("services")).content.decode()
         self.assertIn(reverse("projects") + "?service=soudure#realisations", html)

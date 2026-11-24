@@ -67,7 +67,7 @@
 .filter-bar a { padding: 11px 18px; border: 1px solid var(--line); color: var(--muted); background: var(--surface-raised); font-size: 12px; font-weight: 600; transition: border-color .2s ease, color .2s ease; }
 .filter-bar a:hover { border-color: var(--navy); color: var(--heading); }
 .filter-bar a.active { color: var(--white); background: var(--navy); border-color: var(--navy); }
-.project-browser { scroll-margin-top: 110px; }
+.project-browser, .service-browser { scroll-margin-top: 110px; }
 .selected-service { padding-top: 0; }
 .selected-service .album-bar { align-items: flex-end; }
 .selected-service-title h2 { margin: 6px 0 0; font-size: clamp(22px, 2.4vw, 30px); }

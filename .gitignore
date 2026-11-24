@@ -24,7 +24,16 @@ logs/
 __pycache__/
 *.pyc
 db.sqlite3
+*.sqlite3
+donnees.json
 staticfiles/
 .venv/
 private_media/
 media/
+
+# Archives de déploiement (envoyées par scp, jamais dans Git)
+*.tar.gz
+
+# Scripts et journaux du deploiement automatique
+/.deploiement/
+/DEPLOYER.bat

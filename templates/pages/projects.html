@@ -23,7 +23,7 @@
             </div>
             <div class="selected-service-actions">
               <span class="album-total">{% icon "image" 15 %} {{ selected.count }} photo{{ selected.count|pluralize }}</span>
-              <a class="btn btn-ghost" href="{% url 'services' %}#{{ selected.slug }}">{{ txt.projects_service_link }} {% icon "arrow" %}</a>
+              <a class="btn btn-ghost" href="{% url 'services' %}?service={{ selected.slug }}#nos-services">{{ txt.projects_service_link }} {% icon "arrow" %}</a>
             </div>
           </div>
           {% include "partials/album_gallery.html" %}
