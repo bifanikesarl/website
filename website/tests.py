@@ -202,3 +202,18 @@ class SitemapTests(TestCase):
         self.assertIn("<loc>https://site.example.com/services</loc>", body)
         self.assertIn("<priority>1.0</priority>", body)
         self.assertNotIn("gestion", body)
+
+
+class FaviconTests(TestCase):
+    """Google n'affiche l'icône que si elle est carrée et multiple de 48 px."""
+
+    def test_favicon_ico_is_a_real_file(self):
+        r = self.client.get("/favicon.ico")
+        self.assertEqual((r.status_code, r["Content-Type"]), (200, "image/x-icon"))
+        self.assertTrue(b"".join(r.streaming_content).startswith(b"\x00\x00\x01\x00"))  # en-tête ICO
+
+    def test_home_declares_icons_multiple_of_48(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn('<link rel="icon" href="/favicon.ico" sizes="48x48" />', html)
+        self.assertIn('sizes="96x96"', html)
+        self.assertNotIn("favicon-32.png", html)

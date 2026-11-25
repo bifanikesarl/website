@@ -7,7 +7,9 @@
     <meta name="description" content="{{ site_description }}" />
     <meta name="theme-color" content="#0a2380" />
     <link rel="canonical" href="{{ canonical_url }}" />
-    <link rel="icon" type="image/png" href="{% static 'favicon-32.png' %}" />
+    {# Icônes : Google exige un carré multiple de 48 px (48, 96, 192) #}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'favicon-96.png' %}" />
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'favicon-192.png' %}" />
     <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}" />
     <meta property="og:type" content="website" />

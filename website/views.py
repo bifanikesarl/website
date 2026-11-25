@@ -3,8 +3,9 @@ import logging
 from django.conf import settings
 from django.utils.html import escape
 from django.contrib import messages
+from django.contrib.staticfiles import finders
 from django.core.mail import send_mail
-from django.http import Http404, HttpResponse, HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -349,7 +350,14 @@ def sitemap_xml(request):
 
 
 def favicon(request):
-    return HttpResponseRedirect(static("favicon-32.png"))
+    """Vrai fichier /favicon.ico (16, 32 et 48 px) : c'est l'adresse que Google consulte en premier
+    pour l'icône affichée dans les résultats (taille multiple de 48 px exigée)."""
+    path = finders.find("favicon.ico")
+    if not path:
+        return HttpResponseRedirect(static("favicon-48.png"))
+    response = FileResponse(open(path, "rb"), content_type="image/x-icon")
+    response["Cache-Control"] = "public, max-age=604800"
+    return response
 
 
 def page_not_found(request, exception=None):
